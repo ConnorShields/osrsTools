@@ -22,6 +22,10 @@ Drag the timer to move it, or drag its bottom-right corner to resize it. The Pau
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
+## Popping out the timer
+
+Press **Pop out** to show just the timer in a small window that stays on top of other windows. Click it to start or restart. This needs Chrome or Edge on a computer. The browser only allows one picture-in-picture window at a time, so opening it closes a popped-out video. Keep the timer page open in its tab.
+
 ## Using a keyboard or macro pad
 
 You can control the timer while the game has focus by using media keys:
@@ -37,7 +41,7 @@ To pause, use the button on the page.
 2. In your keyboard's software (Wootility for a Wooting), bind those media keys to the keys you want.
 3. After each page load, click the page once. Browsers don't allow a page to play media before that.
 
-Each key press normally goes to one player: whichever started playing most recently. If you start YouTube or Spotify after the timer, they get the keys. Click the timer page to take them back. This is built for Chrome and Edge on Windows.
+While it is ticked, the timer keeps taking these keys back from other players in the same browser, such as YouTube, so they won't control your videos. Untick it to give them back. This is built for Chrome and Edge on Windows.
 
 ## Adjusting the timing
 

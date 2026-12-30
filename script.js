@@ -19,8 +19,6 @@ const MEDIA_KEY = "cerberus-timer-media-keys";
 const LAYOUT_KEY = "cerberus-timer-layout";
 
 const timer = document.getElementById("timer");
-const timeText = document.getElementById("time");
-const label = document.getElementById("label");
 const resizeHandle = document.getElementById("resize");
 const guide = document.getElementById("guide");
 const toggle = document.getElementById("toggle");
@@ -31,6 +29,7 @@ const voiceBoxes = [...document.querySelectorAll("#voices input")];
 // ---- Countdown ----
 let startedAt = null; // null when idle or paused
 let pausedLeft = null; // seconds left when paused, otherwise null
+let popOutTimer = null; // copy of the timer in the popped-out window
 
 function secondsLeft() {
   if (pausedLeft !== null) return pausedLeft;
@@ -46,9 +45,13 @@ function render() {
   const left = secondsLeft();
   const inCombo = active && COMBOS.some((c) => left <= c.from && left > c.to);
 
-  timeText.textContent = Math.ceil(left);
-  timer.classList.toggle("in-combo", inCombo);
-  label.textContent = !active ? "Ready" : paused ? "Paused" : inCombo ? "Combo attack" : "Wait";
+  const status = !active ? "Ready" : paused ? "Paused" : inCombo ? "Combo attack" : "Wait";
+  for (const view of [timer, popOutTimer]) {
+    if (!view) continue;
+    view.classList.toggle("in-combo", inCombo);
+    view.querySelector("#time").textContent = Math.ceil(left);
+    view.querySelector("#label").textContent = status;
+  }
   pauseButton.textContent = paused ? "Resume" : "Pause";
   pauseButton.disabled = resetButton.disabled = !active;
 }
@@ -239,6 +242,17 @@ mediaBox.addEventListener("change", () => {
   }
 });
 
+// The keys go to whichever player started most recently, so restart the silent
+// clip regularly to stay ahead of YouTube and others.
+const RECLAIM_EVERY = 2000;
+
+function reclaimMediaKeys() {
+  if (!mediaBox.checked || !silence || silence.paused) return;
+  silence.pause();
+  silence.play().catch(() => {});
+}
+setInterval(reclaimMediaKeys, RECLAIM_EVERY);
+
 // After a reload, the silent clip can only start once the page has been clicked.
 // Later clicks take the keys back if another player, such as YouTube, has them.
 document.addEventListener("click", () => {
@@ -376,6 +390,53 @@ document.addEventListener("pointerup", endGroupDrag);
 document.addEventListener("pointercancel", endGroupDrag);
 addEventListener("resize", () => groups.forEach(placeGroup));
 groups.forEach(placeGroup);
+
+// ---- Pop out ----
+const popOutButton = document.getElementById("pop-out");
+popOutButton.hidden = !("documentPictureInPicture" in window);
+
+popOutButton.addEventListener("click", async () => {
+  if (documentPictureInPicture.window) {
+    documentPictureInPicture.window.close();
+    return;
+  }
+  let pip;
+  try {
+    pip = await documentPictureInPicture.requestWindow({ width: 260, height: 200 });
+  } catch (error) {
+    console.error("Could not open the pop-out window", error);
+    return;
+  }
+
+  const styles = pip.document.createElement("link");
+  styles.rel = "stylesheet";
+  styles.href = new URL("style.css", location.href).href;
+  pip.document.head.append(styles);
+  pip.document.title = document.title;
+  pip.document.body.className = "pip";
+
+  popOutTimer = pip.document.importNode(timer, true);
+  popOutTimer.removeAttribute("style");
+  popOutTimer.querySelector("#resize").remove();
+  pip.document.body.append(popOutTimer);
+  popOutButton.textContent = "Pop in";
+  render();
+
+  pip.document.documentElement.addEventListener("click", () => {
+    start();
+    if (mediaBox.checked) updateMediaKeys();
+  });
+
+  // This window stays visible, so its timers keep running at full speed when
+  // the main page is hidden. They stop when it closes.
+  pip.setInterval(render, 50);
+  pip.setInterval(reclaimMediaKeys, RECLAIM_EVERY);
+
+  pip.addEventListener("pagehide", () => {
+    popOutTimer = null;
+    popOutButton.textContent = "Pop out";
+  });
+});
 
 // ---- Clicks ----
 // Drop the click that follows a drag, so dragging a button doesn't press it.

@@ -127,8 +127,17 @@ button {
   cursor: pointer;
 }
 
+button[hidden] { display: none; }
 button:disabled { color: var(--muted); opacity: 0.6; pointer-events: none; }
 #pause { min-width: 82px; }
+
+/* The popped-out window: the timer fills it */
+.pip #timer {
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
 
 #guide {
   position: fixed;
