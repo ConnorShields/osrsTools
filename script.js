@@ -15,6 +15,7 @@ const MIN_WIDTH = 120;
 const MIN_HEIGHT = 90;
 const STORAGE_KEY = "cerberus-timer-box";
 const VOICE_KEY = "cerberus-timer-voices";
+const MEDIA_KEY = "cerberus-timer-media-keys";
 
 const timer = document.getElementById("timer");
 const timeText = document.getElementById("time");
@@ -162,6 +163,77 @@ document.getElementById("voices").addEventListener("change", () => {
   } catch {
     // Storage blocked: the choice just won't be remembered
   }
+});
+
+// ---- Media keys ----
+// Browsers pass media keys to the page playing media, even when another window
+// (the game) has focus. Looping a silent clip makes this page count as one.
+// Off by default because it takes the keys from other music players.
+const mediaBox = document.getElementById("media-keys");
+let silence = null;
+
+function silentClip() {
+  const rate = 8000;
+  const samples = rate * 10; // very short clips don't count as media in Chrome
+  const wav = new DataView(new ArrayBuffer(44 + samples));
+  const text = (at, s) => [...s].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  wav.setUint32(4, 36 + samples, true);
+  text(8, "WAVEfmt ");
+  wav.setUint32(16, 16, true);
+  wav.setUint16(20, 1, true); // PCM
+  wav.setUint16(22, 1, true); // mono
+  wav.setUint32(24, rate, true);
+  wav.setUint32(28, rate, true);
+  wav.setUint16(32, 1, true);
+  wav.setUint16(34, 8, true); // 8 bit, where 128 is silence
+  text(36, "data");
+  wav.setUint32(40, samples, true);
+  new Uint8Array(wav.buffer, 44).fill(128);
+  const clip = new Audio(URL.createObjectURL(new Blob([wav], { type: "audio/wav" })));
+  clip.loop = true;
+  return clip;
+}
+
+function updateMediaKeys() {
+  if (!("mediaSession" in navigator)) return;
+  const on = mediaBox.checked;
+  const actions = {
+    nexttrack: () => start(),
+    previoustrack: reset,
+    play: togglePause,
+    pause: togglePause,
+  };
+  for (const [action, handler] of Object.entries(actions)) {
+    navigator.mediaSession.setActionHandler(action, on ? handler : null);
+  }
+  if (on) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: "Cerberus Ghostless Timer" });
+    silence ??= silentClip();
+    silence.play().catch(() => {}); // blocked until the first click on the page
+  } else {
+    silence?.pause();
+  }
+}
+
+try {
+  mediaBox.checked = localStorage.getItem(MEDIA_KEY) === "on";
+} catch {
+  // Storage blocked: leave it off
+}
+
+mediaBox.addEventListener("change", () => {
+  updateMediaKeys();
+  try {
+    localStorage.setItem(MEDIA_KEY, mediaBox.checked ? "on" : "off");
+  } catch {
+    // Storage blocked: the choice just won't be remembered
+  }
+});
+
+// After a reload, the silent clip can only start once the page has been clicked
+document.addEventListener("click", () => {
+  if (mediaBox.checked && (!silence || silence.paused)) updateMediaKeys();
 });
 
 // ---- Move and resize ----

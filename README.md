@@ -22,6 +22,22 @@ Drag the timer to move it, or drag its bottom-right corner to resize it. Your br
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
+## Using a keyboard or macro pad
+
+You can control the timer while the game has focus by using media keys:
+
+| Key | Action |
+| --- | --- |
+| Next track | Start, or restart from 56 |
+| Play/pause | Pause or resume |
+| Previous track | Reset |
+
+1. Tick **Media keys** at the top of the page.
+2. In your keyboard's software (Wootility for a Wooting), bind those media keys to the keys you want.
+3. After each page load, click the page once. Browsers don't allow a page to play media before that.
+
+While it is ticked, the timer takes these keys instead of Spotify or other players. If another player takes them back, untick and tick the box again. This is built for Chrome and Edge on Windows.
+
 ## Adjusting the timing
 
 The wiki gives 56 seconds as an approximate figure, so the combo times are estimates too. They are worked back from attack 14 landing at 0, using 3.6 seconds between attacks and 2.4 extra seconds per combo:
