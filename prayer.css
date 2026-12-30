@@ -24,3 +24,7 @@ dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 dl div { padding: 10px 14px; background: var(--panel); border-radius: 8px; }
 dt { color: var(--muted); font-size: 14px; }
 dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#imported {
+  font-weight: bold;
+}

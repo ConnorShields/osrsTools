@@ -66,6 +66,12 @@ There is no cue for the opening combo on attack 1. If the timing doesn't line up
 
 Type in the bones, shards and sunfire splinters you have banked. The calculator shows the wine and splinters you need and the Prayer XP you'll get. Your numbers are saved in your browser. The starting quantities are at the top of `prayer.js`.
 
+### Filling it in from your bank
+
+The RuneLite plugin in `runelite-plugin` adds a **Send to website** button that opens this page with your banked quantities filled in. See its [README](runelite-plugin/README.md) for setup.
+
+The quantities travel in the link after a `#`, for example `/prayer#dragon=2102&splinters=606`. Browsers don't send that part to the server, so your numbers stay on your computer.
+
 ## Adding a page
 
 1. Copy `prayer.html` to a new file, such as `slayer.html`, and change its contents.

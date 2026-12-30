@@ -86,8 +86,7 @@ function update() {
     `Includes about ${format(offered - banked)} extra shards from Zealot's robes. This is an average, so your result will vary.`;
 }
 
-byId("calculator").addEventListener("input", () => {
-  update();
+function save() {
   try {
     localStorage.setItem(PRAYER_KEY, JSON.stringify({
       items: Object.fromEntries(ITEMS.map((item) => [item.id, count(item.input)])),
@@ -97,6 +96,32 @@ byId("calculator").addEventListener("input", () => {
   } catch {
     // Storage blocked: the numbers just won't be remembered
   }
+}
+
+// The RuneLite plugin opens this page with quantities in the link, such as #dragon=2102&splinters=606
+function importFromLink() {
+  const sent = new URLSearchParams(location.hash.slice(1));
+  let imported = 0;
+  for (const [id, input] of [...ITEMS.map((item) => [item.id, item.input]), ["splinters", byId("splinters")]]) {
+    const quantity = sent.get(id);
+    if (!/^\d{1,10}$/.test(quantity ?? "")) continue;
+    input.value = Number(quantity);
+    imported++;
+  }
+  if (!imported) return;
+
+  // Drop the quantities from the address, so a reload keeps anything typed since
+  history.replaceState(null, "", location.pathname + location.search);
+  byId("imported").hidden = false;
+  update();
+  save();
+}
+
+byId("calculator").addEventListener("input", () => {
+  update();
+  save();
 });
+addEventListener("hashchange", importFromLink);
 
 update();
+importFromLink();
