@@ -10,15 +10,17 @@ Cerberus can summon ghosts on every 7th attack, but only when she is under 400 H
 
 1. Click anywhere outside the guide as the fight starts.
 2. Get Cerberus to just above 400 HP, then stop attacking.
-3. The timer turns red around each combo attack (magic, ranged, melee), so you can switch prayers.
-4. It beeps at 5 seconds.
-5. It beeps again, higher and longer, at 0. Resume attacking. The timer resets to 56 and waits for your next click.
+3. The timer turns red around each combo attack (magic, ranged, melee), so you can switch prayers. A voice says "combo" as it turns red, about a second before the attack.
+4. It beeps and says "five" at 5 seconds.
+5. It beeps again, higher and longer, and says "zero" at 0. Resume attacking. The timer resets to 56 and waits for your next click.
 
 Clicking the main screen while it is running or paused restarts it from 56.
 
 The small buttons in the top-left are separate from the main screen. **Pause** holds the countdown (press **Resume** to carry on), and **Reset** puts it back to 56 without starting it.
 
 Drag the timer to move it, or drag its bottom-right corner to resize it. Your browser remembers the layout. The guide panel covers the method and gear, and can be hidden.
+
+The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
 ## Adjusting the timing
 

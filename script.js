@@ -14,6 +14,7 @@ const COMBOS = [
 const MIN_WIDTH = 120;
 const MIN_HEIGHT = 90;
 const STORAGE_KEY = "cerberus-timer-box";
+const VOICE_KEY = "cerberus-timer-voices";
 
 const timer = document.getElementById("timer");
 const timeText = document.getElementById("time");
@@ -23,6 +24,7 @@ const guide = document.getElementById("guide");
 const toggle = document.getElementById("toggle");
 const pauseButton = document.getElementById("pause");
 const resetButton = document.getElementById("reset");
+const voiceBoxes = [...document.querySelectorAll("#voices input")];
 
 // ---- Countdown ----
 let startedAt = null; // null when idle or paused
@@ -53,7 +55,7 @@ function start(from = DURATION) {
   pausedLeft = null;
   startedAt = performance.now() - (DURATION - from) * 1000;
   render();
-  scheduleBeeps(startedAt);
+  scheduleSounds(startedAt);
 }
 
 function togglePause() {
@@ -62,7 +64,7 @@ function togglePause() {
   } else if (startedAt !== null && secondsLeft() > 0) {
     pausedLeft = secondsLeft();
     startedAt = null;
-    cancelBeeps();
+    cancelSounds();
     render();
   }
 }
@@ -70,7 +72,7 @@ function togglePause() {
 function reset() {
   startedAt = null;
   pausedLeft = null;
-  cancelBeeps();
+  cancelSounds();
   render();
 }
 
@@ -79,18 +81,19 @@ function reset() {
 setInterval(render, 50);
 
 // ---- Sound ----
-// Beeps are queued on the audio clock when the timer starts or resumes, so they stay on
+// Beeps and voice cues are queued on the audio clock when the timer starts or resumes, so they stay on
 // time even if the browser slows down a background tab.
 let audio = null;
 let queued = [];
 
-function cancelBeeps() {
-  queued.forEach((osc) => osc.stop());
+function cancelSounds() {
+  queued.forEach((sound) => sound.stop());
   queued = [];
+  window.speechSynthesis?.cancel();
 }
 
-async function scheduleBeeps(run) {
-  cancelBeeps();
+async function scheduleSounds(run) {
+  cancelSounds();
 
   audio ??= new AudioContext();
   await audio.resume();
@@ -98,8 +101,13 @@ async function scheduleBeeps(run) {
 
   const left = secondsLeft();
   const end = audio.currentTime + left;
-  if (left > WARNING_AT) queued.push(beep(end - WARNING_AT, 660, 0.2));
-  queued.push(beep(end, 990, 0.6));
+  if (left > WARNING_AT) {
+    queued.push(beep(end - WARNING_AT, 660, 0.2), voiceCue(end - WARNING_AT, "five"));
+  }
+  queued.push(beep(end, 990, 0.6), voiceCue(end, "zero"));
+  for (const combo of COMBOS) {
+    if (left > combo.from) queued.push(voiceCue(end - combo.from, "combo"));
+  }
 }
 
 function beep(at, frequency, length) {
@@ -113,6 +121,48 @@ function beep(at, frequency, length) {
   osc.stop(at + length);
   return osc;
 }
+
+// A silent sound that ends at the right moment and triggers the browser's voice.
+function voiceCue(at, text) {
+  const cue = audio.createConstantSource();
+  cue.offset.value = 0;
+  cue.connect(audio.destination);
+  cue.onended = () => {
+    const enabled = voiceBoxes.find((input) => input.value === text).checked;
+    if (enabled && queued.includes(cue)) speak(text); // not if it was cancelled
+  };
+  cue.start();
+  cue.stop(at);
+  return cue;
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  // Voices installed on the computer start faster than online ones
+  const voice = speechSynthesis.getVoices().find((v) => v.localService && v.lang.startsWith("en"));
+  if (voice) speech.voice = voice;
+  speech.rate = 1.2;
+  speechSynthesis.speak(speech);
+}
+
+// Remember which voice lines are ticked
+try {
+  const saved = JSON.parse(localStorage.getItem(VOICE_KEY));
+  if (Array.isArray(saved)) voiceBoxes.forEach((input) => { input.checked = saved.includes(input.value); });
+} catch {
+  // Missing or unreadable: leave them all on
+}
+
+document.getElementById("voices").addEventListener("change", () => {
+  const ticked = voiceBoxes.filter((input) => input.checked).map((input) => input.value);
+  try {
+    localStorage.setItem(VOICE_KEY, JSON.stringify(ticked));
+  } catch {
+    // Storage blocked: the choice just won't be remembered
+  }
+});
 
 // ---- Move and resize ----
 let box = loadBox();
