@@ -28,15 +28,15 @@ You can control the timer while the game has focus by using media keys:
 
 | Key | Action |
 | --- | --- |
-| Next track | Start, or restart from 56 |
-| Play/pause | Pause or resume |
-| Previous track | Reset |
+| Play/pause | Start, pause or resume |
+| Stop or previous track | Reset |
+| Next track | Restart from 56 |
 
 1. Tick **Media keys** at the top of the page.
 2. In your keyboard's software (Wootility for a Wooting), bind those media keys to the keys you want.
 3. After each page load, click the page once. Browsers don't allow a page to play media before that.
 
-While it is ticked, the timer takes these keys instead of Spotify or other players. If another player takes them back, untick and tick the box again. This is built for Chrome and Edge on Windows.
+Each key press normally goes to one player: whichever started playing most recently. If you start YouTube or Spotify after the timer, they get the keys. Click the timer page to take them back. This is built for Chrome and Edge on Windows.
 
 ## Adjusting the timing
 

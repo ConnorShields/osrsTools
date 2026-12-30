@@ -195,21 +195,32 @@ function silentClip() {
   return clip;
 }
 
+function playPauseKey() {
+  if (startedAt === null && pausedLeft === null) start();
+  else togglePause();
+}
+
 function updateMediaKeys() {
   if (!("mediaSession" in navigator)) return;
   const on = mediaBox.checked;
   const actions = {
     nexttrack: () => start(),
     previoustrack: reset,
-    play: togglePause,
-    pause: togglePause,
+    stop: reset,
+    play: playPauseKey,
+    pause: playPauseKey,
   };
   for (const [action, handler] of Object.entries(actions)) {
-    navigator.mediaSession.setActionHandler(action, on ? handler : null);
+    try {
+      navigator.mediaSession.setActionHandler(action, on ? handler : null);
+    } catch {
+      // This browser doesn't support that key
+    }
   }
   if (on) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: "Cerberus Ghostless Timer" });
     silence ??= silentClip();
+    silence.pause(); // starting again takes the keys back from other players
     silence.play().catch(() => {}); // blocked until the first click on the page
   } else {
     silence?.pause();
@@ -231,9 +242,10 @@ mediaBox.addEventListener("change", () => {
   }
 });
 
-// After a reload, the silent clip can only start once the page has been clicked
+// After a reload, the silent clip can only start once the page has been clicked.
+// Later clicks take the keys back if another player, such as YouTube, has them.
 document.addEventListener("click", () => {
-  if (mediaBox.checked && (!silence || silence.paused)) updateMediaKeys();
+  if (mediaBox.checked) updateMediaKeys();
 });
 
 // ---- Move and resize ----
