@@ -134,3 +134,8 @@
 .blue { color: #6db5ff; }
 .green { color: #6fce7a; }
 .lava { color: #ffa94d; }
+
+#your-gear .others, #your-gear .missing {
+  color: var(--muted);
+  font-size: 13px;
+}

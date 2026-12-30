@@ -6,6 +6,7 @@ My Old School RuneScape tools and notes, so I don't forget things.
 | --- | --- |
 | [Cerberus](#cerberus) | 56 second timer for killing Cerberus without ghosts, with a method and gear guide |
 | [Prayer](#prayer) | Bone shard calculator and Ironman Prayer training guide |
+| [Bank](#bank) | Your bank from RuneLite, which the other pages use |
 
 ## Cerberus
 
@@ -27,7 +28,7 @@ Clicking the main screen while it is running or paused restarts it from 56.
 
 The small buttons are separate from the main screen. **Pause** holds the countdown (press **Resume** to carry on), and **Reset** puts it back to 56 without starting it.
 
-Drag the timer to move it, or drag its bottom-right corner to resize it. The Pause/Reset buttons, the tick boxes, the guide button and the hint text can each be dragged too. Your browser remembers the layout. Press **Show guide** for the method and gear.
+Drag the timer to move it, or drag its bottom-right corner to resize it. The Pause/Reset buttons, the tick boxes, the guide button and the hint text can each be dragged too. Your browser remembers the layout. Press **Show guide** for the method and gear. Once you have sent [your bank](#bank), it also shows the best gear you own.
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
@@ -66,11 +67,26 @@ There is no cue for the opening combo on attack 1. If the timing doesn't line up
 
 Type in the bones, shards and sunfire splinters you have banked. The calculator shows the wine and splinters you need and the Prayer XP you'll get. Your numbers are saved in your browser. The starting quantities are at the top of `prayer.js`.
 
-### Filling it in from your bank
+When you send [your bank](#bank), it fills in the quantities. Anything you type after that is kept until you next send it.
 
-The RuneLite plugin in `runelite-plugin` adds a **Send to website** button that opens this page with your banked quantities filled in. See its [README](runelite-plugin/README.md) for setup.
+## Bank
 
-The quantities travel in the link after a `#`, for example `/prayer#dragon=2102&splinters=606`. Browsers don't send that part to the server, so your numbers stay on your computer.
+The RuneLite plugin in `runelite-plugin` adds a **Send to website** button that sends your bank here, along with what you're wearing and carrying. See its [README](runelite-plugin/README.md) for setup.
+
+Your bank is saved in your browser. It travels in the link after a `#`, which browsers don't send to the server.
+
+### Using the bank on a page
+
+Load `bank.js` before the page's own script:
+
+- `Bank.count("Dragon bones")` gives how many you own.
+- `Bank.items()` lists everything as `{ id, quantity, name }`.
+- `Bank.onChange(callback)` runs when a new bank arrives.
+
+### Adding gear for another boss
+
+1. Copy `cerberus-gear.js` and change the lists. Put the best items first.
+2. On the boss's page, add an element for it to fill, then load `bank.js`, `gear.js` and your new file, in that order.
 
 ## Adding a page
 

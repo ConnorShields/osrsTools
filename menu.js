@@ -2,6 +2,7 @@
 const PAGES = [
   { file: "cerberus", name: "Cerberus" },
   { file: "prayer", name: "Prayer" },
+  { file: "bank", name: "Bank" },
 ];
 const MENU_KEY = "osrs-tools-menu";
 

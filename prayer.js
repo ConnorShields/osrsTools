@@ -1,8 +1,9 @@
-// Quantities are the starting values, until you type your own.
+// Quantities are the starting values, until you type your own or send your bank.
+// gameName: what the game calls the blessed version, where it differs.
 const ITEMS = [
   { id: "shards", name: "Blessed bone shards", shards: 1, quantity: 4251 },
   { id: "sun-kissed", name: "Sun-kissed bones", shards: 45, quantity: 464 },
-  { id: "wyrmling", name: "Wyrmling bones", shards: 21, quantity: 600 },
+  { id: "wyrmling", name: "Wyrmling bones", gameName: "babywyrm bones", shards: 21, quantity: 600 },
   { id: "wyrm", name: "Wyrm bones", shards: 42, quantity: 1162 },
   { id: "wyvern", name: "Wyvern bones", shards: 58, quantity: 462 },
   { id: "dragon", name: "Dragon bones", shards: 58, quantity: 2102 },
@@ -92,26 +93,19 @@ function save() {
       items: Object.fromEntries(ITEMS.map((item) => [item.id, count(item.input)])),
       splinters: count(byId("splinters")),
       zealot: byId("zealot").checked,
+      bankTime: saved.bankTime,
     }));
   } catch {
     // Storage blocked: the numbers just won't be remembered
   }
 }
 
-// The RuneLite plugin opens this page with quantities in the link, such as #dragon=2102&splinters=606
-function importFromLink() {
-  const sent = new URLSearchParams(location.hash.slice(1));
-  let imported = 0;
-  for (const [id, input] of [...ITEMS.map((item) => [item.id, item.input]), ["splinters", byId("splinters")]]) {
-    const quantity = sent.get(id);
-    if (!/^\d{1,10}$/.test(quantity ?? "")) continue;
-    input.value = Number(quantity);
-    imported++;
-  }
-  if (!imported) return;
-
-  // Drop the quantities from the address, so a reload keeps anything typed since
-  history.replaceState(null, "", location.pathname + location.search);
+// Fills in the quantities once for each bank sent, so anything typed since is kept
+function useBank() {
+  if (!Bank.time() || Bank.time() === saved.bankTime) return;
+  for (const item of ITEMS) item.input.value = Bank.count(item.name, `Blessed ${item.gameName ?? item.name}`);
+  byId("splinters").value = Bank.count("Sunfire splinters");
+  saved.bankTime = Bank.time();
   byId("imported").hidden = false;
   update();
   save();
@@ -121,7 +115,7 @@ byId("calculator").addEventListener("input", () => {
   update();
   save();
 });
-addEventListener("hashchange", importFromLink);
+Bank.onChange(useBank);
 
 update();
-importFromLink();
+useBank();

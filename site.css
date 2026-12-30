@@ -102,6 +102,16 @@ a { color: #ffab6b; }
 
 table { width: 100%; margin: 4px 0 12px; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
 summary { padding: 6px 0; font-weight: 600; cursor: pointer; }
 
 .note { color: var(--muted); font-size: 14px; }
+
+input[type="search"] {
+  padding: 4px 8px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}

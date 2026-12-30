@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bank - OSRS Tools</title>
+  <meta name="description" content="Your OSRS bank, sent from RuneLite.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Bank</h1>
+    <p id="status" role="status"></p>
+    <p class="note">
+      The RuneLite plugin fills this in, including what you're wearing and carrying. It is saved in this browser only.
+      It fills in the <a href="prayer.html">Prayer calculator</a> and picks your gear in the <a href="cerberus.html">Cerberus guide</a>.
+    </p>
+    <p><label>Search <input id="search" type="search"></label></p>
+    <table>
+      <thead><tr><th>Item</th><th class="num">Quantity</th></tr></thead>
+      <tbody id="items"></tbody>
+    </table>
+  </main>
+
+  <script src="menu.js"></script>
+  <script src="bank.js"></script>
+  <script src="bank-page.js"></script>
+</body>
+</html>

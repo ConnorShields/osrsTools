@@ -1,14 +1,22 @@
 package com.osrstools;
 
+import com.google.gson.Gson;
 import com.google.inject.Provides;
+import java.io.IOException;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
+import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.Item;
+import net.runelite.api.ItemContainer;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
@@ -16,18 +24,31 @@ import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.util.ImageUtil;
 import net.runelite.client.util.LinkBrowser;
 
+@Slf4j
 @PluginDescriptor(
 	name = "OSRS Tools",
-	description = "Sends your banked bones, shards and sunfire splinters to your OSRS Tools website",
-	tags = {"prayer", "bank", "bones", "shards"}
+	description = "Sends your bank to your OSRS Tools website",
+	tags = {"bank", "export", "gear", "prayer"}
 )
 public class OsrsToolsPlugin extends Plugin
 {
-	private static final String OPEN_BANK = "Open your bank so your bones can be counted.";
-	private static final String READY = "Bank read. Press the button to open your Prayer page.";
+	private static final String OPEN_BANK = "Open your bank so it can be read.";
+	private static final String READY = "Bank read. Press the button to send it.";
+
+	@Inject
+	private Client client;
+
+	@Inject
+	private ClientThread clientThread;
 
 	@Inject
 	private ClientToolbar clientToolbar;
+
+	@Inject
+	private ItemManager itemManager;
+
+	@Inject
+	private Gson gson;
 
 	@Inject
 	private OsrsToolsConfig config;
@@ -35,8 +56,8 @@ public class OsrsToolsPlugin extends Plugin
 	private OsrsToolsPanel panel;
 	private NavigationButton button;
 
-	// Written on the game thread and read when the button is pressed. Null until the bank is opened.
-	private volatile String quantities;
+	// The bank as last seen, or null until it is opened. Only used on the game thread.
+	private Item[] bank;
 
 	@Provides
 	OsrsToolsConfig provideConfig(ConfigManager configManager)
@@ -47,7 +68,7 @@ public class OsrsToolsPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		panel = new OsrsToolsPanel(this::send);
+		panel = new OsrsToolsPanel(() -> clientThread.invokeLater(this::send));
 		panel.setStatus(OPEN_BANK);
 		button = NavigationButton.builder()
 			.tooltip("OSRS Tools")
@@ -62,7 +83,10 @@ public class OsrsToolsPlugin extends Plugin
 	protected void shutDown()
 	{
 		clientToolbar.removeNavigation(button);
-		quantities = null;
+		clientThread.invokeLater(() ->
+		{
+			bank = null;
+		});
 	}
 
 	@Subscribe
@@ -70,7 +94,7 @@ public class OsrsToolsPlugin extends Plugin
 	{
 		if (event.getContainerId() == InventoryID.BANK)
 		{
-			quantities = PrayerLink.quantities(event.getItemContainer()::count);
+			bank = event.getItemContainer().getItems();
 			showStatus(READY);
 		}
 	}
@@ -81,29 +105,48 @@ public class OsrsToolsPlugin extends Plugin
 		// The next login might be a different account
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
-			quantities = null;
+			bank = null;
 			showStatus(OPEN_BANK);
 		}
 	}
 
 	private void send()
 	{
-		String banked = quantities;
-		if (banked == null)
+		if (bank == null)
 		{
-			panel.setStatus(OPEN_BANK);
+			showStatus(OPEN_BANK);
 			return;
 		}
 
-		String link = PrayerLink.build(config.website(), banked);
+		OwnedItems owned = new OwnedItems(itemManager::canonicalize);
+		owned.add(bank);
+		for (int container : new int[]{InventoryID.WORN, InventoryID.INV})
+		{
+			ItemContainer items = client.getItemContainer(container);
+			if (items != null)
+			{
+				owned.add(items.getItems());
+			}
+		}
+
+		String json = gson.toJson(owned.list(id -> itemManager.getItemComposition(id).getName()));
+		String link = BankLink.build(config.website(), json);
 		if (link == null)
 		{
-			panel.setStatus("Set your website address in this plugin's settings first.");
+			showStatus("Set your website address in this plugin's settings first.");
 			return;
 		}
 
-		LinkBrowser.browse(link);
-		panel.setStatus("Sent. Your Prayer page should open in your browser.");
+		try
+		{
+			LinkBrowser.browse(Handoff.start(link));
+			showStatus("Sent. Your site should open in your browser.");
+		}
+		catch (IOException e)
+		{
+			log.warn("Could not start the handoff", e);
+			showStatus("Something went wrong. Try again.");
+		}
 	}
 
 	private void showStatus(String text)
