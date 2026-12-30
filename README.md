@@ -1,12 +1,21 @@
-# Cerberus Ghostless Timer
+# OSRS Tools
+
+My Old School RuneScape tools and notes, so I don't forget things.
+
+| Page | What it does |
+| --- | --- |
+| [Cerberus](#cerberus) | 56 second timer for killing Cerberus without ghosts, with a method and gear guide |
+| [Prayer](#prayer) | Bone shard calculator and Ironman Prayer training guide |
+
+## Cerberus
 
 A 56 second timer for killing [Cerberus](https://oldschool.runescape.wiki/w/Cerberus) in Old School RuneScape without dealing with her ghosts.
 
-## Why 56 seconds?
+### Why 56 seconds?
 
 Cerberus can summon ghosts on every 7th attack, but only when she is under 400 HP. If you keep her above 400 until her 14th attack, about 56 seconds in, no ghosts can appear until attack 28. That gives you time to finish the kill.
 
-## Using it
+### Using it
 
 1. Click anywhere outside the guide as the fight starts.
 2. Get Cerberus to just above 400 HP, then stop attacking.
@@ -22,11 +31,11 @@ Drag the timer to move it, or drag its bottom-right corner to resize it. The Pau
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
-## Picture in picture
+### Picture in picture
 
 Press **Picture in picture** to show just the timer in a small window outside the browser that stays on top of other windows, including the game. Click it to start or restart. This needs Chrome or Edge on a computer. The browser only allows one picture-in-picture window at a time, so opening it closes a picture-in-picture video. Keep the timer page open in its tab.
 
-## Using a keyboard or macro pad
+### Using a keyboard or macro pad
 
 You can control the timer while the game has focus by using media keys:
 
@@ -43,7 +52,7 @@ To pause, use the button on the page.
 
 While it is ticked, the timer keeps taking these keys back from other players in the same browser, such as YouTube, so they won't control your videos. Untick it to give them back. This is built for Chrome and Edge on Windows.
 
-## Adjusting the timing
+### Adjusting the timing
 
 The wiki gives 56 seconds as an approximate figure, so the combo time is an estimate too. It is worked back from attack 14 landing at 0, using 3.6 seconds between attacks and 2.4 extra seconds per combo:
 
@@ -51,14 +60,25 @@ The wiki gives 56 seconds as an approximate figure, so the combo time is an esti
 | --- | --- | --- |
 | Attack 11 | 13.2s left | 14.5 to 10 |
 
-There is no cue for the opening combo on attack 1. If the timing doesn't line up in game, change `COMBOS` at the top of `script.js`. `DURATION` and `WARNING_AT` are there too.
+There is no cue for the opening combo on attack 1. If the timing doesn't line up in game, change `COMBOS` at the top of `cerberus.js`. `DURATION` and `WARNING_AT` are there too.
+
+## Prayer
+
+Type in the bones, shards and sunfire splinters you have banked. The calculator shows the wine and splinters you need and the Prayer XP you'll get. Your numbers are saved in your browser. The starting quantities are at the top of `prayer.js`.
+
+## Adding a page
+
+1. Copy `prayer.html` to a new file, such as `slayer.html`, and change its contents.
+2. Add it to `PAGES` at the top of `menu.js`. It then appears in the menu and on the home page.
+
+`site.css` holds the styles every page shares.
 
 ## Running it
 
 It is plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browser.
 
-To host it on Vercel, import this repo, choose **Other** as the framework preset, and leave the build settings empty.
+To host it on Vercel, import this repo, choose **Other** as the framework preset, and leave the build settings empty. `vercel.json` gives the pages short addresses, such as `/cerberus`.
 
 ## Credits
 
-The guide is adapted from [Cerberus/Strategies](https://oldschool.runescape.wiki/w/Cerberus/Strategies) on the OSRS Wiki, licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Old School RuneScape is a trademark of Jagex. This is an unofficial fan project.
+The guides are adapted from the OSRS Wiki, licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Old School RuneScape is a trademark of Jagex. This is an unofficial fan project.

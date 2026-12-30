@@ -1,0 +1,95 @@
+:root {
+  --bg: #14100f;
+  --panel: #201a18;
+  --line: #40332e;
+  --text: #eadfd3;
+  --muted: #ab9c90;
+  --accent: #ff4d3d;
+  --menu-width: 160px;
+  --menu-height: 0px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+/* Menu: down the left, or across the top in a narrow window */
+#menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: var(--menu-width);
+  padding: 12px 8px;
+  overflow: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  cursor: default;
+}
+
+#menu a {
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+#menu a:hover { background: var(--bg); }
+#menu a[aria-current] { background: var(--line); font-weight: 600; }
+
+.page {
+  max-width: 940px;
+  margin-left: var(--menu-width);
+  padding: 24px 32px 48px;
+}
+
+#page-list { padding: 0; list-style: none; font-size: 17px; }
+#page-list p { color: var(--muted); font-size: 15px; }
+
+@media (max-width: 700px) {
+  :root { --menu-width: 0px; --menu-height: 48px; }
+
+  #menu {
+    inset: 0 0 auto 0;
+    flex-direction: row;
+    width: auto;
+    height: var(--menu-height);
+    padding: 4px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .page { padding: calc(var(--menu-height) + 16px) 16px 32px; }
+}
+
+button {
+  padding: 6px 12px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[hidden] { display: none; }
+button:disabled { color: var(--muted); opacity: 0.6; pointer-events: none; }
+h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+h2 { margin: 24px 0 8px; font-size: 17px; }
+p { margin: 0 0 12px; }
+ol, ul { margin: 0 0 12px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+a { color: #ffab6b; }
+
+table { width: 100%; margin: 4px 0 12px; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+summary { padding: 6px 0; font-weight: 600; cursor: pointer; }
+
+.note { color: var(--muted); font-size: 14px; }

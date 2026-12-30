@@ -1,22 +1,8 @@
-:root {
-  --bg: #14100f;
-  --panel: #201a18;
-  --line: #40332e;
-  --text: #eadfd3;
-  --muted: #ab9c90;
-  --combo: #ff4d3d;
-  --guide-width: 420px;
-}
+:root { --combo: var(--accent); --guide-width: 420px; }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
+.timer-page, .pip {
   height: 100vh;
   overflow: hidden;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.5 system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -40,9 +26,9 @@ body {
 .grip { color: var(--muted); }
 
 /* Starting positions, until you drag them */
-#buttons { top: 0; left: 0; }
-#options { top: 0; left: 210px; }
-#guide-button { top: 0; right: 12px; }
+#buttons { top: var(--menu-height); left: var(--menu-width); }
+#options { top: var(--menu-height); left: calc(var(--menu-width) + 210px); }
+#guide-button { top: var(--menu-height); right: 12px; }
 
 #voices {
   display: flex;
@@ -57,10 +43,16 @@ body {
 .controls input { margin: 0 2px 0 0; accent-color: var(--combo); cursor: pointer; }
 
 #hint {
-  top: 58px;
-  left: 12px;
+  top: calc(var(--menu-height) + 58px);
+  left: calc(var(--menu-width) + 12px);
   margin: 0;
   color: var(--muted);
+}
+
+/* Not enough width for one row */
+@media (max-width: 1060px) {
+  #options { top: calc(var(--menu-height) + 46px); left: var(--menu-width); }
+  #hint { top: calc(var(--menu-height) + 104px); }
 }
 
 /* Timer: the text scales with the box through container units */
@@ -116,19 +108,6 @@ body {
   border: solid var(--muted);
   border-width: 0 3px 3px 0;
 }
-
-button {
-  padding: 6px 12px;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font: inherit;
-  cursor: pointer;
-}
-
-button[hidden] { display: none; }
-button:disabled { color: var(--muted); opacity: 0.6; pointer-events: none; }
 #pause { min-width: 82px; }
 
 /* The popped-out window: the timer fills it */
@@ -141,7 +120,7 @@ button:disabled { color: var(--muted); opacity: 0.6; pointer-events: none; }
 
 #guide {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: var(--menu-height) 0 0 auto;
   width: min(var(--guide-width), 100vw);
   padding: 56px 24px 24px;
   overflow-y: auto;
@@ -151,19 +130,6 @@ button:disabled { color: var(--muted); opacity: 0.6; pointer-events: none; }
 }
 
 #guide[hidden] { display: none; }
-
-h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
-h2 { margin: 24px 0 8px; font-size: 17px; }
-p { margin: 0 0 12px; }
-ol, ul { margin: 0 0 12px; padding-left: 22px; }
-li { margin-bottom: 6px; }
-a { color: #ffab6b; }
-
-table { width: 100%; margin: 4px 0 12px; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-summary { padding: 6px 0; font-weight: 600; cursor: pointer; }
-
-.note { color: var(--muted); font-size: 14px; }
 .combo, .red { color: #ff7a6d; }
 .blue { color: #6db5ff; }
 .green { color: #6fce7a; }

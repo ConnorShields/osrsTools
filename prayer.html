@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prayer - OSRS Tools</title>
+  <meta name="description" content="Blessed bone shard calculator and Ironman Prayer training guide for OSRS.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="prayer.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Prayer</h1>
+    <p>
+      Two methods matter on an Ironman. The <b>Chaos Altar</b> gives the most XP per bone but is in the Wilderness.
+      <b>Blessed bone shards</b> at the Libation Bowl in Varlamore are completely safe and very fast.
+    </p>
+
+    <h2>Shard calculator</h2>
+    <p class="note">Type in what you have banked. Your numbers are saved in this browser.</p>
+    <div id="calculator">
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="num">You have</th>
+              <th class="num">Shards each</th>
+              <th class="num">XP each, wine</th>
+              <th class="num">XP each, sunfire</th>
+              <th class="num">Total shards</th>
+            </tr>
+          </thead>
+          <tbody id="bones"></tbody>
+          <tfoot>
+            <tr><th colspan="5">Total shards</th><td class="num" id="total-shards"></td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="extras">
+        <label>Sunfire splinters banked <input id="splinters" type="number" min="0" step="1"></label>
+        <label><input id="zealot" type="checkbox"> Full Zealot's robes</label>
+      </div>
+
+      <h3>Supplies</h3>
+      <dl id="supplies">
+        <div><dt>Jugs of wine</dt><dd id="jugs"></dd></div>
+        <div><dt>Splinters for all sunfire</dt><dd id="splinters-needed"></dd></div>
+        <div><dt>Splinters left to farm</dt><dd id="splinters-left"></dd></div>
+        <div><dt>Colosseum wave 1 clears</dt><dd id="clears"></dd></div>
+      </dl>
+
+      <h3>Prayer XP</h3>
+      <dl id="xp">
+        <div><dt>All blessed wine</dt><dd id="xp-wine"></dd></div>
+        <div><dt>Using the splinters you have</dt><dd id="xp-mixed"></dd></div>
+        <div><dt>All sunfire wine</dt><dd id="xp-sunfire"></dd></div>
+      </dl>
+      <p class="note" id="zealot-note" hidden></p>
+    </div>
+
+    <h2>How to do it</h2>
+    <p>You need 30 Prayer and Varlamore access (the Children of the Sun quest).</p>
+    <ol>
+      <li><b>Bless the bones</b> at the Exposed Altar, south of the Teomat. Sun-kissed bones skip this step. Virilis, next to the altar, un-notes bones for 10 gp each.</li>
+      <li><b>Chisel them</b> into blessed bone shards, which stack.</li>
+      <li><b>Get jugs of wine.</b> The Flaming Arrow (Civitas illa Fortis) and The Lost Pickaxe (Cam Torum) sell them for 1 gp with unlimited stock.</li>
+      <li><b>Optional: make sunfire wine.</b> Use 2 sunfire splinters on a jug of wine with a pestle and mortar in your inventory. Do this before blessing, because splinters can't be added to blessed wine.</li>
+      <li><b>Bless the wine</b> at the Exposed Altar. Blessed wine can't be banked, so only bless what you'll use.</li>
+      <li><b>Fill the Libation Bowl</b> just north, then sacrifice. One jug covers 400 shards, up to 100 per action. Click repeatedly to go faster.</li>
+      <li><b>Watch your prayer points.</b> Each action drains 2, so 8 per jug. Recharge at the Shrine of Ralos in the southern building, or bring prayer potions.</li>
+    </ol>
+    <p class="note">Virilis only un-notes bones, not wine, so bring your wine un-noted.</p>
+    <p class="note">Getting there: Pendant of Ates to Ralos' Rise, or a quetzal to the Teomat.</p>
+
+    <h2>Tips</h2>
+    <h3>Sunfire wine</h3>
+    <ul>
+      <li>It gives 6 XP per shard instead of 5. Each splinter is worth 200 extra XP.</li>
+      <li><b>Fortis Colosseum wave 1</b> always gives 80 splinters, worth 16,000 extra XP. It takes about 25 to 60 seconds to clear, depending on gear.</li>
+      <li><b>Sunlight antelopes</b> (72 Hunter) give 2 to 6 splinters per catch.</li>
+    </ul>
+    <h3>Zealot's robes</h3>
+    <ul>
+      <li>Each piece has a 1.25% chance to save each shard, or 5% for the full set. That stretches your shards by about 5.26%.</li>
+      <li>They don't save wine. Wear them if you have them, but don't grind them just for shards.</li>
+    </ul>
+    <h3>Passive shards</h3>
+    <p>You also get shards from Cam Torum mining (calcified rocks), Hunters' Rumours loot sacks and the Perilous Moons chest.</p>
+
+    <h2>Methods compared</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>XP vs burying</th><th>Rough XP/hr</th><th>What you need</th><th>Use it for</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Libation Bowl</th><td>About 400 to 500%, or 480 to 600% with sunfire</td><td>Up to 1.6M once prepped</td><td>30 Prayer, Varlamore, wine</td><td>The best safe method, and for Hardcores</td></tr>
+          <tr><th>Chaos Altar</th><td>700% average: 350%, and half the bones are saved</td><td>500k to 860k (dragon bones)</td><td>Burning amulet; level 38 Wilderness, multi-combat</td><td>Most XP per bone if you accept PKers</td></tr>
+          <tr><th>Demonic / Sinister Offering</th><td>300%, 3 at a time</td><td>350k to 590k</td><td>84 Magic (ashes) or 92 Magic (bones), A Kingdom Divided, wrath runes</td><td>Ashes from Slayer</td></tr>
+          <tr><th>Ensouled heads</th><td>Fixed, 130 to 1,560 XP each</td><td>200k to 350k</td><td>Arceuus spellbook, runes, combat gear</td><td>Early to mid game alongside Slayer</td></tr>
+          <tr><th>Gilded altar</th><td>350% with both burners lit</td><td>Around 640k (dragon bones)</td><td>75 Construction, marrentill</td><td>Mostly beaten by the two above</td></tr>
+          <tr><th>Ectofuntus</th><td>400%</td><td>Slow</td><td>Slime and ground bones</td><td>Only Robin's daily bone swap (Morytania Diary)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note">
+      Facts checked in December 2026 against the OSRS Wiki:
+      <a href="https://oldschool.runescape.wiki/w/Blessed_bone_shards" target="_blank" rel="noopener">Blessed bone shards</a>,
+      <a href="https://oldschool.runescape.wiki/w/Libation_bowl" target="_blank" rel="noopener">Libation bowl</a> and
+      <a href="https://oldschool.runescape.wiki/w/Pay-to-play_Prayer_training" target="_blank" rel="noopener">Prayer training</a>
+      (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>).
+    </p>
+  </main>
+  <script src="menu.js"></script>
+  <script src="prayer.js"></script>
+</body>
+</html>

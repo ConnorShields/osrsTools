@@ -1,0 +1,26 @@
+h3 { margin: 16px 0 6px; font-size: 15px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.scroll th, .scroll td { padding-right: 16px; }
+
+tfoot th, tfoot td { border-bottom: 0; font-size: 16px; font-weight: 700; }
+
+input[type="number"] {
+  width: 100px;
+  padding: 4px 8px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  text-align: right;
+}
+
+#extras { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; }
+#extras input { accent-color: var(--accent); }
+#extras label { cursor: pointer; }
+
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 0 0 12px; }
+dl div { padding: 10px 14px; background: var(--panel); border-radius: 8px; }
+dt { color: var(--muted); font-size: 14px; }
+dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -270,19 +270,29 @@ function loadBox() {
   } catch {
     // Missing or unreadable: use the default below
   }
-  const space = innerWidth > 800 ? innerWidth - guide.offsetWidth : innerWidth;
-  const w = Math.min(360, space - 40);
+  const { left, top, width, height } = area();
+  const w = Math.min(360, width - 40);
   const h = w * 0.8;
-  return { x: (space - w) / 2, y: (innerHeight - h) / 2, w, h };
+  return { x: left + (width - w) / 2, y: top + (height - h) / 2, w, h };
+}
+
+// The part of the window that isn't covered by the menu
+function area() {
+  const bar = menu.getBoundingClientRect();
+  const onTop = bar.width >= innerWidth;
+  const left = onTop ? 0 : bar.right;
+  const top = onTop ? bar.bottom : 0;
+  return { left, top, width: innerWidth - left, height: innerHeight - top };
 }
 
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
 function placeBox() {
-  box.w = clamp(box.w, MIN_WIDTH, Math.max(MIN_WIDTH, innerWidth));
-  box.h = clamp(box.h, MIN_HEIGHT, Math.max(MIN_HEIGHT, innerHeight));
-  box.x = clamp(box.x, 0, Math.max(0, innerWidth - box.w));
-  box.y = clamp(box.y, 0, Math.max(0, innerHeight - box.h));
+  const { left, top, width, height } = area();
+  box.w = clamp(box.w, MIN_WIDTH, Math.max(MIN_WIDTH, width));
+  box.h = clamp(box.h, MIN_HEIGHT, Math.max(MIN_HEIGHT, height));
+  box.x = clamp(box.x, left, Math.max(left, innerWidth - box.w));
+  box.y = clamp(box.y, top, Math.max(top, innerHeight - box.h));
   timer.style.left = `${box.x}px`;
   timer.style.top = `${box.y}px`;
   timer.style.width = `${box.w}px`;
@@ -345,9 +355,10 @@ try {
 function placeGroup(group) {
   const spot = layout[group.id];
   if (!spot || !Number.isFinite(spot.x) || !Number.isFinite(spot.y)) return;
+  const { left, top } = area();
   group.style.right = "auto";
-  group.style.left = `${clamp(spot.x, 0, Math.max(0, innerWidth - group.offsetWidth))}px`;
-  group.style.top = `${clamp(spot.y, 0, Math.max(0, innerHeight - group.offsetHeight))}px`;
+  group.style.left = `${clamp(spot.x, left, Math.max(left, innerWidth - group.offsetWidth))}px`;
+  group.style.top = `${clamp(spot.y, top, Math.max(top, innerHeight - group.offsetHeight))}px`;
 }
 
 for (const group of groups) {
@@ -407,10 +418,12 @@ popOutButton.addEventListener("click", async () => {
     return;
   }
 
-  const styles = pip.document.createElement("link");
-  styles.rel = "stylesheet";
-  styles.href = new URL("style.css", location.href).href;
-  pip.document.head.append(styles);
+  for (const sheet of document.querySelectorAll('link[rel="stylesheet"]')) {
+    const styles = pip.document.createElement("link");
+    styles.rel = "stylesheet";
+    styles.href = sheet.href;
+    pip.document.head.append(styles);
+  }
   pip.document.title = document.title;
   pip.document.body.className = "pip";
 
@@ -447,7 +460,7 @@ document.addEventListener("click", (e) => {
 }, true);
 
 document.documentElement.addEventListener("click", (e) => {
-  if (e.target.closest("#guide, .controls")) return;
+  if (e.target.closest("#guide, #menu, .controls")) return;
   start();
 });
 
