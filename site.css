@@ -41,6 +41,7 @@ body {
   text-decoration: none;
 }
 
+#menu button { align-self: flex-start; padding: 6px 10px; }
 #menu a:hover { background: var(--bg); }
 #menu a[aria-current] { background: var(--line); font-weight: 600; }
 
@@ -49,9 +50,6 @@ body {
   margin-left: var(--menu-width);
   padding: 24px 32px 48px;
 }
-
-#page-list { padding: 0; list-style: none; font-size: 17px; }
-#page-list p { color: var(--muted); font-size: 15px; }
 
 @media (max-width: 700px) {
   :root { --menu-width: 0px; --menu-height: 48px; }
@@ -68,6 +66,20 @@ body {
 
   .page { padding: calc(var(--menu-height) + 16px) 16px 32px; }
 }
+
+/* Minimised: a narrow strip on the left at any window size */
+:root.menu-closed { --menu-width: 52px; --menu-height: 0px; }
+
+.menu-closed #menu {
+  inset: 0 auto 0 0;
+  width: var(--menu-width);
+  height: auto;
+  padding: 12px 6px;
+  border-right: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.menu-closed #menu a { display: none; }
 
 button {
   padding: 6px 12px;

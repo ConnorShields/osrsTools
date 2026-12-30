@@ -69,9 +69,9 @@ Type in the bones, shards and sunfire splinters you have banked. The calculator 
 ## Adding a page
 
 1. Copy `prayer.html` to a new file, such as `slayer.html`, and change its contents.
-2. Add it to `PAGES` at the top of `menu.js`. It then appears in the menu and on the home page.
+2. Add it to `PAGES` at the top of `menu.js`. It then appears in the menu.
 
-`site.css` holds the styles every page shares.
+`site.css` holds the styles every page shares. `index.html` sends visitors to the default page, which is Cerberus. The **☰** button minimises the menu.
 
 ## Running it
 
