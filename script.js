@@ -16,6 +16,7 @@ const MIN_HEIGHT = 90;
 const STORAGE_KEY = "cerberus-timer-box";
 const VOICE_KEY = "cerberus-timer-voices";
 const MEDIA_KEY = "cerberus-timer-media-keys";
+const LAYOUT_KEY = "cerberus-timer-layout";
 
 const timer = document.getElementById("timer");
 const timeText = document.getElementById("time");
@@ -321,9 +322,76 @@ timer.addEventListener("pointerup", endDrag);
 timer.addEventListener("pointercancel", endDrag);
 addEventListener("resize", placeBox);
 
+// ---- Move the button groups ----
+const groups = [...document.querySelectorAll(".movable")];
+let layout = {}; // group id -> { x, y }, only for groups that have been moved
+let groupDrag = null;
+
+try {
+  layout = JSON.parse(localStorage.getItem(LAYOUT_KEY)) || {};
+} catch {
+  // Missing or unreadable: use the starting positions
+}
+
+function placeGroup(group) {
+  const spot = layout[group.id];
+  if (!spot || !Number.isFinite(spot.x) || !Number.isFinite(spot.y)) return;
+  group.style.right = "auto";
+  group.style.left = `${clamp(spot.x, 0, Math.max(0, innerWidth - group.offsetWidth))}px`;
+  group.style.top = `${clamp(spot.y, 0, Math.max(0, innerHeight - group.offsetHeight))}px`;
+}
+
+for (const group of groups) {
+  group.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const { left, top } = group.getBoundingClientRect();
+    groupDrag = { group, startX: e.clientX, startY: e.clientY, left, top };
+  });
+}
+
+document.addEventListener("pointermove", (e) => {
+  if (!groupDrag) return;
+  const { group, startX, startY, left, top } = groupDrag;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  if (!dragged) {
+    if (Math.hypot(dx, dy) < 5) return;
+    dragged = true;
+    // Captured only now, so that plain clicks still reach the buttons
+    group.setPointerCapture(e.pointerId);
+  }
+  layout[group.id] = { x: left + dx, y: top + dy };
+  placeGroup(group);
+});
+
+function endGroupDrag() {
+  if (groupDrag && dragged) {
+    const { left, top } = groupDrag.group.getBoundingClientRect();
+    layout[groupDrag.group.id] = { x: left, y: top };
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    } catch {
+      // Storage blocked: the positions just won't be remembered
+    }
+  }
+  groupDrag = null;
+}
+document.addEventListener("pointerup", endGroupDrag);
+document.addEventListener("pointercancel", endGroupDrag);
+addEventListener("resize", () => groups.forEach(placeGroup));
+groups.forEach(placeGroup);
+
 // ---- Clicks ----
+// Drop the click that follows a drag, so dragging a button doesn't press it.
+// Keyboard presses have detail 0 and always go through.
+document.addEventListener("click", (e) => {
+  if (!dragged || e.detail === 0) return;
+  e.stopPropagation();
+  e.preventDefault();
+}, true);
+
 document.documentElement.addEventListener("click", (e) => {
-  if (dragged || e.target.closest("#guide, #toggle, #controls")) return;
+  if (e.target.closest("#guide, .controls")) return;
   start();
 });
 

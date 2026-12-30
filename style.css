@@ -20,40 +20,47 @@ body {
   cursor: pointer;
 }
 
-/* The padding is a buffer: near misses on the buttons don't start the timer */
-#controls {
+.movable {
   position: fixed;
-  top: 0;
-  left: 0;
   z-index: 3;
+  touch-action: none;
+  user-select: none;
+}
+
+/* The padding is a buffer: near misses on the buttons don't start the timer */
+.controls {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 12px;
-  cursor: default;
+  white-space: nowrap;
+  cursor: move;
 }
+
+.grip { color: var(--muted); }
+
+/* Starting positions, until you drag them */
+#buttons { top: 0; left: 0; }
+#options { top: 0; left: 210px; }
+#guide-button { top: 0; right: 12px; }
 
 #voices {
   display: flex;
   gap: 4px;
-  margin: 0 0 0 8px;
+  margin: 0;
   padding: 0;
   border: 0;
-  user-select: none;
 }
 
-#media { user-select: none; }
 #voices legend { float: left; padding: 6px 4px 6px 0; color: var(--muted); }
 #voices label, #media { padding: 6px; cursor: pointer; }
-#controls input { margin: 0 2px 0 0; accent-color: var(--combo); cursor: pointer; }
+.controls input { margin: 0 2px 0 0; accent-color: var(--combo); cursor: pointer; }
 
 #hint {
-  position: fixed;
   top: 58px;
   left: 12px;
   margin: 0;
   color: var(--muted);
-  user-select: none;
 }
 
 /* Timer: the text scales with the box through container units */
@@ -110,13 +117,6 @@ body {
   border-width: 0 3px 3px 0;
 }
 
-#toggle {
-  position: fixed;
-  top: 12px;
-  right: 24px;
-  z-index: 3;
-}
-
 button {
   padding: 6px 12px;
   background: var(--bg);
@@ -127,7 +127,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+button:disabled { color: var(--muted); opacity: 0.6; pointer-events: none; }
 #pause { min-width: 82px; }
 
 #guide {

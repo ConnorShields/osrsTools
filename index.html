@@ -9,9 +9,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="controls">
+  <div id="buttons" class="movable controls">
+    <span class="grip" title="Drag to move" aria-hidden="true">⠿</span>
     <button id="pause" type="button" disabled>Pause</button>
     <button id="reset" type="button" disabled>Reset</button>
+  </div>
+  <div id="options" class="movable controls">
+    <span class="grip" title="Drag to move" aria-hidden="true">⠿</span>
     <fieldset id="voices">
       <legend>Voice</legend>
       <label><input type="checkbox" value="combo" checked> Combo</label>
@@ -20,7 +24,7 @@
     </fieldset>
     <label id="media" title="Play/pause: start, pause or resume. Stop or previous track: reset. Next track: restart."><input id="media-keys" type="checkbox"> Media keys</label>
   </div>
-  <p id="hint">Click anywhere else to start from 56</p>
+  <p id="hint" class="movable">Click anywhere else to start from 56</p>
 
   <div id="timer">
     <div id="time">56</div>
@@ -28,7 +32,10 @@
     <div id="resize" title="Drag to resize"></div>
   </div>
 
-  <button id="toggle" type="button" aria-controls="guide" aria-expanded="false">Show guide</button>
+  <div id="guide-button" class="movable controls">
+    <span class="grip" title="Drag to move" aria-hidden="true">⠿</span>
+    <button id="toggle" type="button" aria-controls="guide" aria-expanded="false">Show guide</button>
+  </div>
 
   <aside id="guide" hidden>
     <h1>Cerberus: no ghosts</h1>
