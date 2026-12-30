@@ -1,5 +1,6 @@
 // Your bank, read from the Bank Bridge plugin in RuneLite and shared by every page.
 // Load this before a page's own script, then use Bank.count(), Bank.items() and Bank.onChange().
+// It also has your levels, quests and diaries.
 const Bank = (() => {
   const KEY = "osrs-tools-bank";
   const CONNECT_KEY = "osrs-tools-runelite"; // set once you press Connect, so other visitors are never asked
@@ -8,7 +9,7 @@ const Bank = (() => {
   const RETRY_MS = 30000;
   const SETTLE_MS = 600; // moving an item changes the bank and inventory separately, so wait for both
 
-  let data = null; // { time, player, items: [[id, quantity, name], ...] }
+  let data = null; // { time, player, items: [[id, quantity, name], ...], levels, quests, diaries }
   let state = "off"; // off, connecting, waiting (RuneLite not found), connected
   let socket = null;
   let retry = 0;
@@ -56,8 +57,31 @@ const Bank = (() => {
     return names;
   }
 
-  async function receive({ bankAvailable, capturedAt, username, bank, inventory, equipment }) {
-    if (!bankAvailable) return; // not logged in, or bank not opened yet: keep the last one
+  const plainName = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const filled = (object) => object && Object.keys(object).length > 0;
+
+  function update(changes) {
+    const next = { ...data, ...changes };
+    if (JSON.stringify(next) === JSON.stringify(data)) return;
+    data = next;
+    store(KEY, JSON.stringify(data));
+    for (const callback of changeCallbacks) callback();
+  }
+
+  async function receive({ bankAvailable, capturedAt, username, bank, inventory, equipment, levels, unlocks }) {
+    // Anything missing means you're not logged in, or haven't opened your bank yet: keep the last one
+    const changes = {};
+    if (username) changes.player = username;
+    if (username && levels?.hitpoints >= 10) changes.levels = levels;
+    if (filled(unlocks?.quests)) {
+      changes.quests = Object.fromEntries(Object.entries(unlocks.quests).map(([name, state]) => [plainName(name), state]));
+      changes.diaries = unlocks.diaries;
+    }
+    if (!bankAvailable) {
+      if (filled(changes)) update(changes);
+      return;
+    }
+
     const nameOf = await getNames();
     const totals = new Map();
     for (const { id, qty } of [...bank, ...equipment, ...inventory]) {
@@ -65,11 +89,7 @@ const Bank = (() => {
       totals.set(plain, (totals.get(plain) ?? 0) + qty);
     }
     const items = [...totals].map(([id, quantity]) => [id, quantity, nameOf[id] ?? `Unknown item ${id}`]);
-    const next = { time: capturedAt, player: username ?? data?.player ?? null, items };
-    if (JSON.stringify(next) === JSON.stringify(data)) return;
-    data = next;
-    store(KEY, JSON.stringify(data));
-    for (const callback of changeCallbacks) callback();
+    update({ ...changes, time: capturedAt, items });
   }
 
   // Resolves with an open socket, or null if Bank Bridge isn't on this port
@@ -171,7 +191,13 @@ const Bank = (() => {
       const matches = itemNames.map((name) => name.toLowerCase());
       return this.items().reduce((sum, item) => sum + (matches.includes(item.name.toLowerCase()) ? item.quantity : 0), 0);
     },
-    // Runs when what you own changes, including when another tab reads it
+    // Your levels by lower case skill, or null if not known yet
+    levels: () => data?.levels ?? null,
+    // FINISHED, IN_PROGRESS or NOT_STARTED, or null if not known
+    quest: (name) => data?.quests?.[plainName(name)] ?? null,
+    // Finished tiers by region, such as { Karamja: ["Easy", "Medium"] }, or null if not known yet
+    diaries: () => data?.diaries ?? null,
+    // Runs when any of this changes, including when another tab reads it
     onChange: (callback) => changeCallbacks.push(callback),
 
     state: () => state,

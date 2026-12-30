@@ -1,4 +1,5 @@
 // Best first, from the OSRS Wiki's Cerberus/Strategies page, plus a few stand-ins it doesn't list.
+// The wiki lists crystal armour for any ranged weapon, but its set bonus only works with a crystal bow.
 // only: skip unless the chosen weapon has that style. ammo: which Ammo list the weapon uses.
 const CERBERUS_GEAR = {
   Melee: {
@@ -43,6 +44,15 @@ const CERBERUS_GEAR = {
       "Crimson kisten", "Dragon claws", "Burning claws", "Voidwaker", "Bandos godsword", /^dragon dagger/i, "Elder maul",
       "Saradomin godsword", "Dragon warhammer",
     ],
+    // The wiki's inventory, with fewer prayer potions as this method skips the ghosts. The last line fills the rest.
+    inventory: [
+      { options: ["Divine super combat potion(4)", "Super combat potion(4)"], count: 1 },
+      { options: ["Prayer potion(4)", "Super restore(4)"], count: 6 },
+      { options: ["Book of the Dead"], count: 1 },
+      { options: ["Divine rune pouch", "Rune pouch"], count: 1 },
+      { options: ["Teleport to house"], count: 1 },
+      { options: ["Anglerfish", "Manta ray", "Dark crab", "Tuna potato", "Sea turtle", "Shark", "Monkfish"] },
+    ],
   },
 
   Ranged: {
@@ -67,11 +77,11 @@ const CERBERUS_GEAR = {
         "Max cape", "Ava's accumulator", "Accumulator max cape",
       ],
       Body: [
-        { item: "Crystal body", only: "crystal" }, "Masori body (f)", "Armadyl chestplate", "Masori body", "Crystal body",
+        { item: "Crystal body", only: "crystal" }, "Masori body (f)", "Armadyl chestplate", "Masori body",
         /^(ancient|armadyl|bandos|guthix|saradomin|zamorak) d'hide body$/i, "Karil's leathertop",
       ],
       Legs: [
-        { item: "Crystal legs", only: "crystal" }, "Masori chaps (f)", "Armadyl chainskirt", "Masori chaps", "Crystal legs",
+        { item: "Crystal legs", only: "crystal" }, "Masori chaps (f)", "Armadyl chainskirt", "Masori chaps",
         /^(ancient|armadyl|bandos|guthix|saradomin|zamorak) chaps$/i, "Karil's leatherskirt",
       ],
       Hands: ["Zaryte vambraces", "Barrows gloves", /^(ancient|armadyl|bandos|guthix|saradomin|zamorak) bracers$/i],
@@ -83,7 +93,17 @@ const CERBERUS_GEAR = {
       "For the wait": [/^dinh's (blazing )?bulwark$/i],
     },
     special: ["Zaryte crossbow", /^(toxic|blazing) blowpipe/i, "Tonalztics of Ralos", "Saradomin godsword"],
+    // The wiki's inventory, with fewer prayer potions as this method skips the ghosts. The last line fills the rest.
+    inventory: [
+      { options: ["Divine bastion potion(4)", "Divine ranging potion(4)", "Bastion potion(4)", "Ranging potion(4)"], count: 1 },
+      { options: ["Prayer potion(4)", "Super restore(4)"], count: 6 },
+      { options: ["Book of the Dead"], count: 1 },
+      { options: ["Divine rune pouch", "Rune pouch"], count: 1 },
+      { options: ["Teleport to house"], count: 1 },
+      { options: ["Anglerfish", "Manta ray", "Dark crab", "Tuna potato", "Sea turtle", "Shark", "Monkfish"] },
+    ],
   },
 };
 
-Gear.show(document.getElementById("your-gear"), CERBERUS_GEAR);
+if (typeof document !== "undefined") Gear.show(document.getElementById("your-gear"), CERBERUS_GEAR);
+else module.exports = CERBERUS_GEAR; // for tools/update-icons.js

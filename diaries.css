@@ -1,0 +1,12 @@
+#regions td, #regions th:not(:first-child) { text-align: center; }
+.done { color: #6fce7a; }
+.missing { color: #ff7a6d; }
+#todo > details { margin-bottom: 8px; padding: 6px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+#todo summary .note { font-weight: 400; }
+#todo h3 { margin: 12px 0 4px; font-size: 15px; }
+.tasks { padding-left: 0; list-style: none; }
+.tasks label { display: flex; gap: 8px; align-items: baseline; }
+.tasks ul { margin: 2px 0 0; padding-left: 40px; font-size: 14px; }
+.tasks li li { margin-bottom: 2px; }
+.ticked label { color: var(--muted); text-decoration: line-through; }
+.ticked ul { display: none; }

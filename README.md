@@ -6,7 +6,9 @@ My Old School RuneScape tools and notes, so I don't forget things.
 | --- | --- |
 | [Cerberus](#cerberus) | 56 second timer for killing Cerberus without ghosts, with a method and gear guide |
 | [Prayer](#prayer) | Bone shard calculator and Ironman Prayer training guide |
+| [Diaries](#diaries) | What you still need for each Achievement Diary |
 | [Bank](#bank) | Your bank from RuneLite, which the other pages use |
+| [Bank junk](#bank-junk) | What you can throw away and easily get back |
 
 ## Cerberus
 
@@ -28,7 +30,7 @@ Clicking the main screen while it is running or paused restarts it from 56.
 
 The small buttons are separate from the main screen. **Pause** holds the countdown (press **Resume** to carry on), and **Reset** puts it back to 56 without starting it.
 
-Drag the timer to move it, or drag its bottom-right corner to resize it. The Pause/Reset buttons, the tick boxes, the guide button and the hint text can each be dragged too. Your browser remembers the layout. Press **Show guide** for the method and gear. Once [your bank](#bank) is connected, it also shows the best gear you own.
+Drag the timer to move it, or drag its bottom-right corner to resize it. The Pause/Reset buttons, the tick boxes, the guide button and the hint text can each be dragged too. Your browser remembers the layout. Press **Show guide** for the method and gear. Once [your bank](#bank) is connected, it also shows the best gear you own and a full inventory, as pictures.
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
@@ -69,9 +71,13 @@ Type in the bones, shards and sunfire splinters you have banked. The calculator 
 
 Once [your bank](#bank) is connected, the quantities fill in by themselves. Anything you type is kept until the amount you own changes.
 
+## Diaries
+
+Shows which tiers you have finished, and the levels and quests you're missing for the rest. RuneLite only shares finished tiers, so tick single tasks off yourself. Ticks are saved in your browser.
+
 ## Bank
 
-Reads your bank, worn gear and inventory from RuneLite, using the [Bank Bridge](https://github.com/theshane0314/bank-bridge-plugin) plugin from the Plugin Hub. It works however you start RuneLite, including the Jagex Launcher.
+Reads your bank, worn gear, inventory, levels, quests and diaries from RuneLite, using the [Bank Bridge](https://github.com/theshane0314/bank-bridge-plugin) plugin from the Plugin Hub. It works however you start RuneLite, including the Jagex Launcher.
 
 1. Install **Bank Bridge** from RuneLite's Plugin Hub.
 2. In its settings, add your site's address without `https://`, such as `my-tools.vercel.app`, to **Extra allowed sites**. The Bank page shows what to type.
@@ -90,12 +96,24 @@ Load `bank.js` before the page's own script:
 
 - `Bank.count("Dragon bones")` gives how many you own.
 - `Bank.items()` lists everything as `{ id, quantity, name }`.
+- `Bank.levels()`, `Bank.quest("Lost City")` and `Bank.diaries()` give your progress, or `null` if it isn't known yet.
 - `Bank.onChange(callback)` runs when what you own changes.
 
 ### Adding gear for another boss
 
 1. Copy `cerberus-gear.js` and change the lists. Put the best items first.
 2. On the boss's page, add an element for it to fill, then load `bank.js`, `gear.js` and your new file, in that order.
+3. Add the new file to `LISTS` in `tools/update-icons.js`, then run `node tools/update-icons.js` to save its item pictures.
+
+## Bank junk
+
+Lists items in your bank with no real use left, based on the quests you have finished, and how to get each one back. Press **Keep** to stop an item being suggested.
+
+- The main list is hand-picked, in `junk-list.js`.
+- "Quest leftovers to check" is picked automatically from the wiki, so read the item's page first.
+- "Could go in your house" lists what a costume room can store.
+
+`node tools/update-wiki-data.js` refreshes the diary, quest item and costume lists from the wiki.
 
 ## Adding a page
 
@@ -112,4 +130,4 @@ To host it on Vercel, import this repo, choose **Other** as the framework preset
 
 ## Credits
 
-Item names come from [Weird Gloop](https://chisel.weirdgloop.org/moid/), who host the OSRS Wiki. The guides are adapted from the OSRS Wiki, licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Old School RuneScape is a trademark of Jagex. This is an unofficial fan project.
+Item names come from [Weird Gloop](https://chisel.weirdgloop.org/moid/), who host the OSRS Wiki. Item pictures come from RuneLite's item icons and belong to Jagex. The guides, diary list and junk list are adapted from the OSRS Wiki, licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Old School RuneScape is a trademark of Jagex. This is an unofficial fan project.

@@ -16,7 +16,9 @@ const Gear = (() => {
       const { item, only, ...details } = option.item ? option : { item: option };
       if (only && only !== style) continue;
       const match = items.find(({ name }) => matcher(item).test(name) && !UNUSABLE.test(name));
-      if (match && !found.some(({ name }) => name === match.name)) found.push({ name: match.name, ...details });
+      if (match && !found.some(({ name }) => name === match.name)) {
+        found.push({ name: match.name, id: match.id, quantity: match.quantity, ...details });
+      }
     }
     return found;
   }
@@ -35,6 +37,55 @@ const Gear = (() => {
     }
     rows.push({ slot: "Special", found: owned(setup.special, items).filter(({ name }) => name !== weapon?.name) });
     return rows.map(({ slot, found: [best = null, ...others] }) => ({ slot, best, others }));
+  }
+
+  // Fills 28 slots: each entry is { options, count }, and the last one fills what's left
+  function pack(setup, rows, items) {
+    const find = (slot) => rows.find((row) => row.slot === slot)?.best;
+    const slots = [find("Special"), find("For the wait")].filter((item) => item?.id);
+    setup.inventory.forEach(({ options, count }, index) => {
+      const last = index === setup.inventory.length - 1;
+      let left = last ? 28 - slots.length : count;
+      for (const item of owned(options, items)) {
+        for (let i = Math.min(left, item.quantity); i > 0; i--, left--) slots.push(item);
+        if (!left || !last) break;
+      }
+    });
+    return slots.slice(0, 28);
+  }
+
+  function square(item, label) {
+    const cell = document.createElement("div");
+    cell.className = "slot";
+    if (!item?.id) {
+      cell.textContent = label ?? "";
+      return cell;
+    }
+    cell.title = item.name;
+    const image = document.createElement("img");
+    image.src = `icons/${item.id}.png`;
+    image.alt = item.name;
+    image.onerror = () => cell.replaceChildren(item.name); // no icon saved for this one
+    cell.append(image);
+    return cell;
+  }
+
+  // Laid out like the game's equipment and inventory tabs
+  const WORN = [null, "Head", null, "Cape", "Neck", "Ammo", "Weapon", "Body", "Shield", null, "Legs", null, "Hands", "Feet", "Ring"];
+
+  function picture(rows, inventory) {
+    const result = document.createElement("div");
+    result.className = "loadout";
+    const worn = document.createElement("div");
+    worn.className = "worn";
+    for (const slot of WORN) {
+      worn.append(slot ? square(rows.find((row) => row.slot === slot)?.best, slot) : document.createElement("span"));
+    }
+    const bag = document.createElement("div");
+    bag.className = "pack";
+    for (let i = 0; i < 28; i++) bag.append(square(inventory[i]));
+    result.append(worn, bag);
+    return result;
   }
 
   function table(rows) {
@@ -85,7 +136,9 @@ const Gear = (() => {
         details.open = wasOpen[index] ?? index === 0;
         const summary = document.createElement("summary");
         summary.textContent = style;
-        details.append(summary, table(pick(setup, Bank.items())));
+        const items = Bank.items();
+        const rows = pick(setup, items);
+        details.append(summary, picture(rows, pack(setup, rows, items)), table(rows));
         element.append(details);
       });
     }
@@ -93,5 +146,5 @@ const Gear = (() => {
     Bank.onChange(draw);
   }
 
-  return { pick, show };
+  return { matcher, pick, show };
 })();

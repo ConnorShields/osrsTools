@@ -2,7 +2,9 @@
 const PAGES = [
   { file: "cerberus", name: "Cerberus" },
   { file: "prayer", name: "Prayer" },
+  { file: "diaries", name: "Diaries" },
   { file: "bank", name: "Bank" },
+  { file: "junk", name: "Bank junk" },
 ];
 const MENU_KEY = "osrs-tools-menu";
 
