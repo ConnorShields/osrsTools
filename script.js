@@ -4,10 +4,9 @@ const WARNING_AT = 5;
 
 // When the timer changes colour, in seconds remaining.
 // Worked back from attack 14 landing at 0: attacks are 3.6s apart and a combo
-// adds 2.4s, so attack 11 starts at 13.2s and attack 1 at 51.6s. Both windows
-// open slightly early to give you time to react.
+// adds 2.4s, so the second combo (attack 11) starts at 13.2s. The window opens
+// slightly early to give you time to react. The opening combo is left out.
 const COMBOS = [
-  { from: 53, to: 49 },
   { from: 14, to: 10 },
 ];
 
