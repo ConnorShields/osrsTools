@@ -419,7 +419,7 @@ popOutButton.addEventListener("click", async () => {
   popOutTimer.removeAttribute("style");
   popOutTimer.querySelector("#resize").remove();
   pip.document.body.append(popOutTimer);
-  popOutButton.textContent = "Pop in";
+  popOutButton.textContent = "Close picture in picture";
   render();
 
   pip.document.documentElement.addEventListener("click", () => {
@@ -434,7 +434,7 @@ popOutButton.addEventListener("click", async () => {
 
   pip.addEventListener("pagehide", () => {
     popOutTimer = null;
-    popOutButton.textContent = "Pop out";
+    popOutButton.textContent = "Picture in picture";
   });
 });
 

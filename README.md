@@ -22,9 +22,9 @@ Drag the timer to move it, or drag its bottom-right corner to resize it. The Pau
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
-## Popping out the timer
+## Picture in picture
 
-Press **Pop out** to show just the timer in a small window that stays on top of other windows. Click it to start or restart. This needs Chrome or Edge on a computer. The browser only allows one picture-in-picture window at a time, so opening it closes a popped-out video. Keep the timer page open in its tab.
+Press **Picture in picture** to show just the timer in a small window outside the browser that stays on top of other windows, including the game. Click it to start or restart. This needs Chrome or Edge on a computer. The browser only allows one picture-in-picture window at a time, so opening it closes a picture-in-picture video. Keep the timer page open in its tab.
 
 ## Using a keyboard or macro pad
 
