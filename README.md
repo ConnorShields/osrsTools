@@ -28,7 +28,7 @@ Clicking the main screen while it is running or paused restarts it from 56.
 
 The small buttons are separate from the main screen. **Pause** holds the countdown (press **Resume** to carry on), and **Reset** puts it back to 56 without starting it.
 
-Drag the timer to move it, or drag its bottom-right corner to resize it. The Pause/Reset buttons, the tick boxes, the guide button and the hint text can each be dragged too. Your browser remembers the layout. Press **Show guide** for the method and gear. Once you have sent [your bank](#bank), it also shows the best gear you own.
+Drag the timer to move it, or drag its bottom-right corner to resize it. The Pause/Reset buttons, the tick boxes, the guide button and the hint text can each be dragged too. Your browser remembers the layout. Press **Show guide** for the method and gear. Once [your bank](#bank) is connected, it also shows the best gear you own.
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
@@ -67,13 +67,22 @@ There is no cue for the opening combo on attack 1. If the timing doesn't line up
 
 Type in the bones, shards and sunfire splinters you have banked. The calculator shows the wine and splinters you need and the Prayer XP you'll get. Your numbers are saved in your browser. The starting quantities are at the top of `prayer.js`.
 
-When you send [your bank](#bank), it fills in the quantities. Anything you type after that is kept until you next send it.
+Once [your bank](#bank) is connected, the quantities fill in by themselves. Anything you type is kept until the amount you own changes.
 
 ## Bank
 
-The RuneLite plugin in `runelite-plugin` adds a **Send to website** button that sends your bank here, along with what you're wearing and carrying. See its [README](runelite-plugin/README.md) for setup.
+Reads your bank, worn gear and inventory from RuneLite, using the [Bank Bridge](https://github.com/theshane0314/bank-bridge-plugin) plugin from the Plugin Hub. It works however you start RuneLite, including the Jagex Launcher.
 
-Your bank is saved in your browser. It travels in the link after a `#`, which browsers don't send to the server.
+1. Install **Bank Bridge** from RuneLite's Plugin Hub.
+2. In its settings, add your site's address without `https://`, such as `my-tools.vercel.app`, to **Extra allowed sites**. The Bank page shows what to type.
+3. On the Bank page, press **Connect to RuneLite**. If the browser asks to let the site reach your own computer, allow it.
+4. Open your bank in game.
+
+After that, every page connects by itself while RuneLite is running. The bank updates when you open it or change what's in it.
+
+The browser must be on the same computer as RuneLite. Nothing is uploaded: the bank is saved in your browser, so the last one read stays available when RuneLite is closed.
+
+If something shows as "Unknown item", run `node tools/update-item-names.js` to refresh `item-names.json`, then commit it.
 
 ### Using the bank on a page
 
@@ -81,7 +90,7 @@ Load `bank.js` before the page's own script:
 
 - `Bank.count("Dragon bones")` gives how many you own.
 - `Bank.items()` lists everything as `{ id, quantity, name }`.
-- `Bank.onChange(callback)` runs when a new bank arrives.
+- `Bank.onChange(callback)` runs when what you own changes.
 
 ### Adding gear for another boss
 
@@ -103,4 +112,4 @@ To host it on Vercel, import this repo, choose **Other** as the framework preset
 
 ## Credits
 
-The guides are adapted from the OSRS Wiki, licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Old School RuneScape is a trademark of Jagex. This is an unofficial fan project.
+Item names come from [Weird Gloop](https://chisel.weirdgloop.org/moid/), who host the OSRS Wiki. The guides are adapted from the OSRS Wiki, licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Old School RuneScape is a trademark of Jagex. This is an unofficial fan project.

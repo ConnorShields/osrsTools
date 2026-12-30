@@ -1,4 +1,4 @@
-// Quantities are the starting values, until you type your own or send your bank.
+// Quantities are the starting values, until you type your own or connect your bank.
 // gameName: what the game calls the blessed version, where it differs.
 const ITEMS = [
   { id: "shards", name: "Blessed bone shards", shards: 1, quantity: 4251 },
@@ -93,19 +93,24 @@ function save() {
       items: Object.fromEntries(ITEMS.map((item) => [item.id, count(item.input)])),
       splinters: count(byId("splinters")),
       zealot: byId("zealot").checked,
-      bankTime: saved.bankTime,
+      banked: saved.banked,
     }));
   } catch {
     // Storage blocked: the numbers just won't be remembered
   }
 }
 
-// Fills in the quantities once for each bank sent, so anything typed since is kept
+// Fills in the quantities when the amount you own changes, so anything typed since is otherwise kept
 function useBank() {
-  if (!Bank.time() || Bank.time() === saved.bankTime) return;
-  for (const item of ITEMS) item.input.value = Bank.count(item.name, `Blessed ${item.gameName ?? item.name}`);
-  byId("splinters").value = Bank.count("Sunfire splinters");
-  saved.bankTime = Bank.time();
+  if (!Bank.time()) return;
+  const owned = ITEMS.map((item) => Bank.count(item.name, `Blessed ${item.gameName ?? item.name}`));
+  const splinters = Bank.count("Sunfire splinters");
+  const banked = [...owned, splinters].join();
+  if (banked === saved.banked) return;
+
+  ITEMS.forEach((item, index) => { item.input.value = owned[index]; });
+  byId("splinters").value = splinters;
+  saved.banked = banked;
   byId("imported").hidden = false;
   update();
   save();

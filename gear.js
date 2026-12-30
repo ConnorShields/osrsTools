@@ -67,18 +67,22 @@ const Gear = (() => {
   // Fills the element with a setup for each style, and keeps it current as new banks arrive
   function show(element, setups) {
     function draw() {
+      const wasOpen = [...element.querySelectorAll("details")].map((details) => details.open);
       element.replaceChildren();
       const status = document.createElement("p");
       status.className = "note";
       element.append(status);
       if (!Bank.time()) {
-        status.textContent = "Send your bank from the RuneLite plugin to see the best gear you own.";
+        const link = document.createElement("a");
+        link.href = "bank.html";
+        link.textContent = "Bank page";
+        status.append("Connect RuneLite on the ", link, " to see the best gear you own.");
         return;
       }
-      status.textContent = `From your bank on ${new Date(Bank.time()).toLocaleString()}.`;
+      status.textContent = `From your bank, last read ${new Date(Bank.time()).toLocaleString()}.`;
       Object.entries(setups).forEach(([style, setup], index) => {
         const details = document.createElement("details");
-        details.open = index === 0;
+        details.open = wasOpen[index] ?? index === 0;
         const summary = document.createElement("summary");
         summary.textContent = style;
         details.append(summary, table(pick(setup, Bank.items())));
