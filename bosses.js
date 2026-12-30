@@ -363,11 +363,11 @@ function dartTable(darts, used, bow, items) {
     heading.append(cell);
   }
   const body = table.createTBody();
-  for (const { id, name, quantity, dps } of rows) {
+  for (const { id, name, quantity, loaded, dps } of rows) {
     const row = body.insertRow();
     if (used && id === used.id) row.className = "used";
     row.insertCell().textContent = `${name}${used && id === used.id ? " (used here)" : ""}`;
-    for (const text of [...(items ? [quantity?.toLocaleString("en-US") ?? "-"] : []), dps.toFixed(2)]) {
+    for (const text of [...(items ? [loaded ? "In blowpipe" : quantity?.toLocaleString("en-US") ?? "-"] : []), dps.toFixed(2)]) {
       const cell = row.insertCell();
       cell.className = "num";
       cell.textContent = text;
@@ -453,7 +453,9 @@ function drawResults(results) {
     const kind = kindOf(setup.name) ?? boss.kind ?? (/ranged/.test(result.style) ? "ranged" : /stab|slash|crush/.test(result.style) ? "melee" : "magic");
     if (result.darts && items) {
       using.append(Gear.bestDart(items)
-        ? " It uses the best darts you have at least 100 of. Darts already loaded in your blowpipe aren't counted."
+        ? dart.loaded
+          ? ` There are no ${dart.name}s in your bank, so they must be in your blowpipe.`
+          : " It uses the best darts you have at least 100 of."
         : ` You have no darts in your bank, so this assumes ${dart.name}s.`);
     }
     details.append(summary, using, ...(darts ? [dartTable(darts, result.darts && dart, bow, items)] : []), Gear.picture(rows, packBag(setup, rows, kind, items)), Gear.table(rows));

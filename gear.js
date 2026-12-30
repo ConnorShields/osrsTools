@@ -61,17 +61,26 @@ const Gear = (() => {
     { name: "Steel dart", id: 808 }, { name: "Iron dart", id: 807 }, { name: "Bronze dart", id: 806 },
   ];
 
-  // Every dart with how many you have, poisoned ones included. Darts loaded in a blowpipe can't be seen.
-  const countDarts = (items) => DARTS.map((dart) => ({
+  // You always keep some of these, so if exactly one is missing from the bank, it's in the blowpipe
+  const KEPT = ["Dragon dart", "Rune dart", "Adamant dart", "Mithril dart"];
+
+  // Every dart with how many are in your bank, poisoned ones included, and whether it's loaded in your blowpipe
+  function countDarts(items) {
+    const darts = inBank(items);
+    const missing = darts.filter(({ name, quantity }) => KEPT.includes(name) && !quantity);
+    return darts.map((dart) => ({ ...dart, loaded: missing.length === 1 && missing[0] === dart }));
+  }
+
+  const inBank = (items) => DARTS.map((dart) => ({
     ...dart,
     quantity: items.filter(({ name }) => name.replace(/ ?\(p\+*\)$/, "") === dart.name).reduce((sum, item) => sum + item.quantity, 0),
   }));
 
-  // The best dart you have enough of for a trip, or else the one you have most of
+  // The best dart that's loaded or that you have enough of for a trip, or else the one you have most of
   function bestDart(items) {
     const darts = countDarts(items);
     const most = darts.reduce((a, b) => (b.quantity > a.quantity ? b : a));
-    return darts.find(({ quantity }) => quantity >= 100) ?? (most.quantity ? most : null);
+    return darts.find(({ quantity, loaded }) => loaded || quantity >= 100) ?? (most.quantity ? most : null);
   }
 
   // Says which darts to use wherever a blowpipe is suggested

@@ -103,6 +103,20 @@ function option(...candidates) {
   return null;
 }
 
+// { item id: slot }, from the DPS calculator's data
+const wornIn = new Map();
+async function readSlots() {
+  const response = await fetch("https://raw.githubusercontent.com/weirdgloop/osrs-dps-calc/main/cdn/json/equipment.json");
+  if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+  for (const { id, slot } of await response.json()) wornIn.set(id, slot);
+}
+
+// Wiki tables sometimes list darts as ammo, or arrows as weapons, which would count their bonuses twice
+function fits(name, slot) {
+  const known = ids[name].map((id) => wornIn.get(id)).filter(Boolean);
+  return slot === "special" || !known.length || known.includes(slot);
+}
+
 function readSetup(params) {
   const slots = {};
   for (const slot of SLOTS) {
@@ -114,7 +128,7 @@ function readSetup(params) {
       const text = cell.replace(/\{\{(?:efn|refn)\|(?:[^{}]|\{\{[^{}]*\}\})*\}\}/gi, "");
       for (const { params: item } of templates(text, "plink[a-z]*")) {
         const name = option(item.pic, item[1], item.txt);
-        if (name && !found.includes(name)) found.push(name);
+        if (name && fits(name, slot) && !found.includes(name)) found.push(name);
       }
     }
     if (found.length) slots[slot] = found;
@@ -161,6 +175,7 @@ async function saveIcons(wanted) {
 }
 
 (async () => {
+  await readSlots();
   const setups = {};
   const titleOf = (boss) => boss.page ?? `${boss.name}/Strategies`;
   const bosses = BOSSES.filter((boss) => !boss.noGear);
