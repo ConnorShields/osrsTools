@@ -146,5 +146,5 @@ const Gear = (() => {
     Bank.onChange(draw);
   }
 
-  return { matcher, pick, show };
+  return { matcher, pick, show, picture, table };
 })();

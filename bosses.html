@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bosses - OSRS Tools</title>
+  <meta name="description" content="Strategy, gear, inventory and DPS for OSRS bosses, using what you own.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="gear.css">
+  <link rel="stylesheet" href="bosses.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Bosses</h1>
+    <div id="picker">
+      <label for="search">Boss</label>
+      <input id="search" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="choices" aria-autocomplete="list" placeholder="Search or pick a boss">
+      <ul id="choices" role="listbox" aria-label="Bosses" hidden></ul>
+    </div>
+
+    <section id="boss">
+      <h2 id="name"></h2>
+      <p id="links"></p>
+      <ol id="steps"></ol>
+
+      <h2>Your setups</h2>
+      <p id="source" class="note"></p>
+      <div id="options">
+        <label>Fighting <select id="target"></select></label>
+        <label><input id="task" type="checkbox"> On a Slayer task</label>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="scroll"><table id="results"></table></div>
+      <div id="setups"></div>
+    </section>
+
+    <p class="note">
+      DPS assumes full Defence, one player, no special attacks or thralls, and that you have unlocked the best prayer for your level.
+      It uses the <a href="https://github.com/weirdgloop/osrs-dps-calc" target="_blank" rel="noopener">OSRS Wiki DPS calculator</a>
+      (<a href="dps/LICENSE" target="_blank">GPL-3.0</a>). Gear and inventories are from the
+      <a href="https://oldschool.runescape.wiki/" target="_blank" rel="noopener">OSRS Wiki</a>
+      (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>).
+    </p>
+  </main>
+
+  <script src="menu.js"></script>
+  <script src="bank.js"></script>
+  <script src="gear.js"></script>
+  <script src="boss-list.js"></script>
+  <script src="bosses.js"></script>
+</body>
+</html>

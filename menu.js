@@ -1,6 +1,7 @@
 // The menu on every page. To add a page, create the file and list it here.
 const PAGES = [
   { file: "cerberus", name: "Cerberus" },
+  { file: "bosses", name: "Bosses" },
   { file: "prayer", name: "Prayer" },
   { file: "diaries", name: "Diaries" },
   { file: "bank", name: "Bank" },

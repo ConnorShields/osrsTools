@@ -5,6 +5,7 @@ My Old School RuneScape tools and notes, so I don't forget things.
 | Page | What it does |
 | --- | --- |
 | [Cerberus](#cerberus) | 56 second timer for killing Cerberus without ghosts, with a method and gear guide |
+| [Bosses](#bosses) | Strategy, gear, inventory and DPS for each boss, from what you own |
 | [Prayer](#prayer) | Bone shard calculator and Ironman Prayer training guide |
 | [Diaries](#diaries) | What you still need for each Achievement Diary |
 | [Bank](#bank) | Your bank from RuneLite, which the other pages use |
@@ -64,6 +65,22 @@ The wiki gives 56 seconds as an approximate figure, so the combo time is an esti
 | Attack 11 | 13.2s left | 14.5 to 10 |
 
 There is no cue for the opening combo on attack 1. If the timing doesn't line up in game, change `COMBOS` at the top of `cerberus.js`. `DURATION` and `WARNING_AT` are there too.
+
+## Bosses
+
+Search for a boss or pick one from the list. You get a short strategy, then your best gear and a full inventory for each setup, ranked by DPS.
+
+- Gear is the highest DPS you own from the wiki's recommendations. Without a bank connected, it shows the wiki's top picks at level 99.
+- If you own nothing on a boss's list for a slot, it uses items recommended at other bosses.
+- Pick the form you're fighting, and whether you're on a Slayer task, to update the numbers.
+- DPS comes from the [OSRS Wiki's calculator](https://github.com/weirdgloop/osrs-dps-calc), running in your browser. It assumes full Defence, one player and no special attacks or thralls.
+
+Strategies are in `boss-list.js`. To refresh the rest:
+
+- `node tools/update-boss-gear.js` gets gear and inventories from the wiki, and saves new item pictures.
+- `tools/build-dps.js` rebuilds the calculator after a game update. The steps are at the top of the file.
+
+The calculator in `dps/` and its source in `tools/dps/` are licensed under GPL-3.0.
 
 ## Prayer
 

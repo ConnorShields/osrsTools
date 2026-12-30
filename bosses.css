@@ -1,0 +1,17 @@
+#picker { position: relative; max-width: 420px; }
+#picker label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 14px; }
+#picker input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: 17px; text-align: left; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+#choices {
+  position: absolute; z-index: 5; left: 0; right: 0; max-height: 340px; margin: 4px 0 0; padding: 4px; overflow-y: auto;
+  list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+#choices li { padding: 7px 10px; border-radius: 4px; cursor: pointer; }
+#choices li[aria-selected="true"], #choices li:not(.none):hover { background: var(--line); }
+#choices .none { color: var(--muted); cursor: default; }
+
+#options { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+#options select { padding: 6px 8px; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+#results { margin-bottom: 16px; }
+#results tr.top { color: #6fce7a; }
+#setups details { margin-bottom: 8px; padding: 6px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+#setups .worn .slot, #setups .pack .slot { background: var(--panel); }
