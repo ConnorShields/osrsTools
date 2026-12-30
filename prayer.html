@@ -20,6 +20,7 @@
     <h2>Shard calculator</h2>
     <p class="note">Type in what you have banked, or connect RuneLite on the <a href="bank.html">Bank page</a>. Your numbers are saved in this browser.</p>
     <p id="imported" role="status" hidden>Updated from your bank.</p>
+    <button id="use-bank" type="button" hidden>Use my bank's numbers</button>
     <div id="calculator">
       <div class="scroll">
         <table>
@@ -42,6 +43,7 @@
 
       <div id="extras">
         <label>Sunfire splinters banked <input id="splinters" type="number" min="0" step="1"></label>
+        <label>Your Prayer XP (optional) <input id="current-xp" type="number" min="0" max="200000000" step="1"></label>
         <label><input id="zealot" type="checkbox"> Full Zealot's robes</label>
       </div>
 
@@ -54,10 +56,11 @@
       </dl>
 
       <h3>Prayer XP</h3>
+      <p id="current"></p>
       <dl id="xp">
-        <div><dt>All blessed wine</dt><dd id="xp-wine"></dd></div>
-        <div><dt>Using the splinters you have</dt><dd id="xp-mixed"></dd></div>
-        <div><dt>All sunfire wine</dt><dd id="xp-sunfire"></dd></div>
+        <div><dt>All blessed wine</dt><dd id="xp-wine"></dd><dd class="level" id="level-wine"></dd></div>
+        <div><dt>Using the splinters you have</dt><dd id="xp-mixed"></dd><dd class="level" id="level-mixed"></dd></div>
+        <div><dt>All sunfire wine</dt><dd id="xp-sunfire"></dd><dd class="level" id="level-sunfire"></dd></div>
       </dl>
       <p class="note" id="zealot-note" hidden></p>
     </div>
@@ -92,18 +95,19 @@
     <p>You also get shards from Cam Torum mining (calcified rocks), Hunters' Rumours loot sacks and the Perilous Moons chest.</p>
 
     <h2>Methods compared</h2>
+    <p class="note">"Your bones give" uses the numbers in the calculator and the splinters you have. Shards and sun-kissed bones only work at the Libation Bowl, so every total includes offering those there. Bones you have already blessed can only go there too.</p>
     <div class="scroll">
       <table>
         <thead>
-          <tr><th>Method</th><th>XP vs burying</th><th>Rough XP/hr</th><th>What you need</th><th>Use it for</th></tr>
+          <tr><th>Method</th><th>Your bones give</th><th>XP vs burying</th><th>Rough XP/hr</th><th>What you need</th><th>Use it for</th></tr>
         </thead>
         <tbody>
-          <tr><th>Libation Bowl</th><td>About 400 to 500%, or 480 to 600% with sunfire</td><td>Up to 1.6M once prepped</td><td>30 Prayer, Varlamore, wine</td><td>The best safe method, and for Hardcores</td></tr>
-          <tr><th>Chaos Altar</th><td>700% average: 350%, and half the bones are saved</td><td>500k to 860k (dragon bones)</td><td>Burning amulet; level 38 Wilderness, multi-combat</td><td>Most XP per bone if you accept PKers</td></tr>
-          <tr><th>Demonic / Sinister Offering</th><td>300%, 3 at a time</td><td>350k to 590k</td><td>84 Magic (ashes) or 92 Magic (bones), A Kingdom Divided, wrath runes</td><td>Ashes from Slayer</td></tr>
-          <tr><th>Ensouled heads</th><td>Fixed, 130 to 1,560 XP each</td><td>200k to 350k</td><td>Arceuus spellbook, runes, combat gear</td><td>Early to mid game alongside Slayer</td></tr>
-          <tr><th>Gilded altar</th><td>350% with both burners lit</td><td>Around 640k (dragon bones)</td><td>75 Construction, marrentill</td><td>Mostly beaten by the two above</td></tr>
-          <tr><th>Ectofuntus</th><td>400%</td><td>Slow</td><td>Slime and ground bones</td><td>Only Robin's daily bone swap (Morytania Diary)</td></tr>
+          <tr><th>Libation Bowl</th><td><span id="xp-bowl"></span><span class="level" id="level-bowl"></span></td><td>About 400 to 500%, or 480 to 600% with sunfire</td><td>Up to 1.6M once prepped</td><td>30 Prayer, Varlamore, wine</td><td>The best safe method, and for Hardcores</td></tr>
+          <tr><th>Chaos Altar</th><td><span id="xp-chaos"></span><span class="level" id="level-chaos"></span></td><td>700% average: 350%, and half the bones are saved</td><td>500k to 860k (dragon bones)</td><td>Burning amulet; level 38 Wilderness, multi-combat</td><td>Most XP per bone if you accept PKers</td></tr>
+          <tr><th>Demonic / Sinister Offering</th><td><span id="xp-offering"></span><span class="level" id="level-offering"></span></td><td>300%, 3 at a time</td><td>350k to 590k</td><td>84 Magic (ashes) or 92 Magic (bones), A Kingdom Divided, wrath runes</td><td>Ashes from Slayer</td></tr>
+          <tr><th>Ensouled heads</th><td></td><td>Fixed, 130 to 1,560 XP each</td><td>200k to 350k</td><td>Arceuus spellbook, runes, combat gear</td><td>Early to mid game alongside Slayer</td></tr>
+          <tr><th>Gilded altar</th><td><span id="xp-gilded"></span><span class="level" id="level-gilded"></span></td><td>350% with both burners lit</td><td>Around 640k (dragon bones)</td><td>75 Construction, marrentill</td><td>Mostly beaten by the two above</td></tr>
+          <tr><th>Ectofuntus</th><td><span id="xp-ecto"></span><span class="level" id="level-ecto"></span></td><td>400%</td><td>Slow</td><td>Slime and ground bones</td><td>Only Robin's daily bone swap (Morytania Diary)</td></tr>
         </tbody>
       </table>
     </div>

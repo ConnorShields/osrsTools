@@ -67,9 +67,9 @@ There is no cue for the opening combo on attack 1. If the timing doesn't line up
 
 ## Prayer
 
-Type in the bones, shards and sunfire splinters you have banked. The calculator shows the wine and splinters you need and the Prayer XP you'll get. Your numbers are saved in your browser. The starting quantities are at the top of `prayer.js`.
+Type in the bones, shards and sunfire splinters you have banked. The calculator shows the wine and splinters you need, the Prayer XP you'll get and the level you'll reach, and compares that with using the same bones elsewhere. Your numbers are saved in your browser.
 
-Once [your bank](#bank) is connected, the quantities fill in by themselves. Anything you type is kept until the amount you own changes.
+Once [your bank](#bank) is connected, the quantities fill in by themselves. Anything you type is kept until the amount you own changes, or press **Use my bank's numbers** to go back. RuneLite shares your Prayer level but not your XP, so type your XP for an exact level.
 
 ## Diaries
 
