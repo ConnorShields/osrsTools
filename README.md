@@ -28,9 +28,10 @@ You can control the timer while the game has focus by using media keys:
 
 | Key | Action |
 | --- | --- |
-| Play/pause | Start, pause or resume |
+| Play/pause or next track | Start, or restart from 56 |
 | Stop or previous track | Reset |
-| Next track | Restart from 56 |
+
+To pause, use the button on the page.
 
 1. Tick **Media keys** at the top of the page.
 2. In your keyboard's software (Wootility for a Wooting), bind those media keys to the keys you want.

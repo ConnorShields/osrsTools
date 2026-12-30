@@ -196,20 +196,16 @@ function silentClip() {
   return clip;
 }
 
-function playPauseKey() {
-  if (startedAt === null && pausedLeft === null) start();
-  else togglePause();
-}
-
 function updateMediaKeys() {
   if (!("mediaSession" in navigator)) return;
   const on = mediaBox.checked;
   const actions = {
+    // The browser sends either play or pause for the play/pause key
+    play: () => start(),
+    pause: () => start(),
     nexttrack: () => start(),
     previoustrack: reset,
     stop: reset,
-    play: playPauseKey,
-    pause: playPauseKey,
   };
   for (const [action, handler] of Object.entries(actions)) {
     try {
