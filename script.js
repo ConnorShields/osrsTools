@@ -7,7 +7,7 @@ const WARNING_AT = 5;
 // adds 2.4s, so the second combo (attack 11) starts at 13.2s. The window opens
 // slightly early to give you time to react. The opening combo is left out.
 const COMBOS = [
-  { from: 13.5, to: 9.5 },
+  { from: 14.5, to: 10 },
 ];
 
 const MIN_WIDTH = 120;
