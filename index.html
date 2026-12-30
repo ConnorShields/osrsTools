@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cerberus Ghostless Timer</title>
+  <meta name="description" content="A 56 second timer for the OSRS Cerberus no-ghosts strategy.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="controls">
+    <button id="pause" type="button" disabled>Pause</button>
+    <button id="reset" type="button" disabled>Reset</button>
+  </div>
+  <p id="hint">Click anywhere else to start from 56</p>
+
+  <div id="timer">
+    <div id="time">56</div>
+    <div id="label">Ready</div>
+    <div id="resize" title="Drag to resize"></div>
+  </div>
+
+  <button id="toggle" type="button" aria-controls="guide" aria-expanded="true">Hide guide</button>
+
+  <aside id="guide">
+    <h1>Cerberus: no ghosts</h1>
+    <p>
+      Cerberus only summons ghosts on every 7th attack, and only when she is under 400 HP.
+      Keep her above 400 until attack 14 (about 56 seconds) and no ghosts can appear until attack 28.
+    </p>
+
+    <h2>Method</h2>
+    <ol>
+      <li>Pray <b>Protect from Magic</b>, and click to start the timer as the fight starts.</li>
+      <li>Her first attack is a <b class="combo">combo</b>: magic, ranged, then melee, 2 ticks apart. Switch prayers for each hit.</li>
+      <li>Damage her to <b>just above 400 HP</b>, then stop attacking.</li>
+      <li>Step away and wait. Defensive gear such as Dinh's bulwark reduces damage taken. Flick prayers to save potions.</li>
+      <li>Attack 11 is the second <b class="combo">combo</b>. Count three more attacks after it.</li>
+      <li>When attack 14's animation begins (timer hits 0), <b>resume full damage</b>.</li>
+      <li>Under 200 HP, dodge the lava pools. Kill her before attack 28.</li>
+    </ol>
+    <p class="note">
+      Went below 400 too early? Walk back over the entrance flames to reset the fight.
+      If ghosts do appear, they attack west to east: <b class="red">red</b> is melee,
+      <b class="blue">blue</b> is magic, <b class="green">green</b> is ranged.
+    </p>
+
+    <h2>Attack order</h2>
+    <table>
+      <tr><th>Attack</th><th>What happens</th></tr>
+      <tr><td>1, 11, 21</td><td><b class="combo">Combo</b>, always</td></tr>
+      <tr><td>7, 14, 28</td><td><b class="blue">Ghosts</b>, only under 400 HP</td></tr>
+      <tr><td>5, 10, 15, 20, 25</td><td><b class="lava">Lava</b>, only under 200 HP</td></tr>
+      <tr><td>All others</td><td>Normal attack</td></tr>
+    </table>
+
+    <h2>Requirements</h2>
+    <ul>
+      <li>91 Slayer (86+ with a wild pie boost) and a Cerberus or hellhound task</li>
+      <li>Suggested: 85+ Attack, Strength and Defence, 75+ Ranged, 70+ Prayer</li>
+    </ul>
+
+    <h2>Gear</h2>
+    <p class="note">Best options first. She is weakest to crush, and demonbane weapons work well.</p>
+
+    <details open>
+      <summary>Melee</summary>
+      <table>
+        <tr><th>Head</th><td>Slayer helmet (i), Black mask (i)</td></tr>
+        <tr><th>Neck</th><td>Amulet of rancour, Torture, Blood fury, Fury, Glory</td></tr>
+        <tr><th>Cape</th><td>Infernal cape, Fire cape</td></tr>
+        <tr><th>Body</th><td>Inquisitor's hauberk (with crush), Torva, Oathplate / Bandos / Blood Moon, Justiciar / Fighter torso, Barrows</td></tr>
+        <tr><th>Legs</th><td>Torva, Inquisitor's (with crush), Oathplate / Bandos / Blood Moon, Justiciar, Barrows</td></tr>
+        <tr><th>Weapon</th><td>Obligator, Scythe of Vitur (crush), Emberlight, Soulreaper axe / Inquisitor's mace, Arclight (stab) / Ghrazi rapier / Osmumten's fang, Abyssal bludgeon</td></tr>
+        <tr><th>Shield</th><td>Avernic defender / Rondache, Dragon defender, Dragonfire shield</td></tr>
+        <tr><th>Hands</th><td>Ferocious gloves, Barrows gloves</td></tr>
+        <tr><th>Feet</th><td>Avernic treads (max), Primordial, Echo, Guardian, Dragon boots</td></tr>
+        <tr><th>Ring</th><td>Ultor ring, Berserker ring (i), Lightbearer</td></tr>
+        <tr><th>Special</th><td>Crimson kisten, Dragon claws, Burning claws / Voidwaker, Bandos godsword, Dragon dagger / Elder maul</td></tr>
+      </table>
+    </details>
+
+    <details>
+      <summary>Ranged</summary>
+      <table>
+        <tr><th>Head</th><td>Slayer helmet (i), Black mask (i)</td></tr>
+        <tr><th>Neck</th><td>Necklace of rupture, Anguish, Fury, Glory</td></tr>
+        <tr><th>Cape</th><td>Dizana's quiver, Ava's assembler, Ranging / Max cape, Ava's accumulator</td></tr>
+        <tr><th>Body</th><td>Masori (f), Armadyl, Crystal, Blessed d'hide, Karil's</td></tr>
+        <tr><th>Legs</th><td>Masori (f), Armadyl, Crystal, Blessed chaps, Karil's</td></tr>
+        <tr><th>Weapon</th><td>Ascension crossbows / Twisted bow, Scorching bow / Toxic blowpipe, Bow of Faerdhinen (with crystal armour), Zaryte crossbow</td></tr>
+        <tr><th>Hands</th><td>Zaryte vambraces, Barrows gloves, Blessed vambraces</td></tr>
+        <tr><th>Feet</th><td>Avernic treads (max), Pegasian, Ranger, Blessed boots</td></tr>
+        <tr><th>Ring</th><td>Lightbearer, Venator ring, Ring of suffering (ri)</td></tr>
+        <tr><th>Special</th><td>Zaryte crossbow, Toxic blowpipe / Tonalztics of Ralos, Saradomin godsword</td></tr>
+      </table>
+    </details>
+
+    <details>
+      <summary>Inventory</summary>
+      <ul>
+        <li>Divine super combat potion, or divine bastion / ranging potion</li>
+        <li>Prayer potions or super restores (the wiki's 6 to 9 assumes you fight the ghosts; this method needs far fewer)</li>
+        <li>Special attack weapon</li>
+        <li>Dinh's bulwark or other defensive gear for the wait</li>
+        <li>Book of the Dead and rune pouch for thralls</li>
+        <li>Sharks or better in the remaining slots</li>
+        <li>House teleport</li>
+      </ul>
+    </details>
+
+    <p class="note">
+      Adapted from <a href="https://oldschool.runescape.wiki/w/Cerberus/Strategies#No_Ghosts_Strategy" target="_blank" rel="noopener">Cerberus/Strategies</a>
+      on the OSRS Wiki, licensed
+      <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>.
+      Check there for full and current details.
+    </p>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
