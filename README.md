@@ -18,7 +18,7 @@ Clicking the main screen while it is running or paused restarts it from 56.
 
 The small buttons in the top-left are separate from the main screen. **Pause** holds the countdown (press **Resume** to carry on), and **Reset** puts it back to 56 without starting it.
 
-Drag the timer to move it, or drag its bottom-right corner to resize it. Your browser remembers the layout. The guide panel covers the method and gear, and can be hidden.
+Drag the timer to move it, or drag its bottom-right corner to resize it. Your browser remembers the layout. Press **Show guide** for the method and gear.
 
 The **Voice** tick boxes next to those buttons turn each line (Combo, 5, 0) on or off. The beeps always play. The voice is your browser's built-in text to speech, so how it sounds depends on your browser and computer.
 
