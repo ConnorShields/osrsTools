@@ -2,6 +2,7 @@ const TICKS_KEY = "osrs-tools-diary-tasks";
 const TIERS = ["Easy", "Medium", "Hard", "Elite"];
 
 const byId = (id) => document.getElementById(id);
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 let diaries = [];
@@ -122,7 +123,7 @@ function draw() {
         const short = Object.entries(tier.skills).filter(([skill, { level }]) => isShort(skill, level)).length;
         const quests = tier.quests.filter((quest) => Bank.quest(quest) !== "FINISHED").length;
         const ready = !short && !quests;
-        add(summary, "span", ready ? "levels and quests done" : `${short} levels and ${quests} quests to go`, ready ? "done note" : "note");
+        add(summary, "span", ready ? "levels and quests done" : `${plural(short, "level")} and ${plural(quests, "quest")} to go`, ready ? "done note" : "note");
       }
       drawMissing(details, tier);
       drawTasks(details, details.dataset.id, tier);
