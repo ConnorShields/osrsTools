@@ -54,6 +54,32 @@ const Gear = (() => {
     return slots.slice(0, 28);
   }
 
+  // Best first
+  const DARTS = [
+    { name: "Dragon dart", id: 11230 }, { name: "Amethyst dart", id: 25849 }, { name: "Rune dart", id: 811 },
+    { name: "Adamant dart", id: 810 }, { name: "Mithril dart", id: 809 }, { name: "Black dart", id: 3093 },
+    { name: "Steel dart", id: 808 }, { name: "Iron dart", id: 807 }, { name: "Bronze dart", id: 806 },
+  ];
+
+  // Every dart with how many you have, poisoned ones included. Darts loaded in a blowpipe can't be seen.
+  const countDarts = (items) => DARTS.map((dart) => ({
+    ...dart,
+    quantity: items.filter(({ name }) => name.replace(/ ?\(p\+*\)$/, "") === dart.name).reduce((sum, item) => sum + item.quantity, 0),
+  }));
+
+  // The best dart you have enough of for a trip, or else the one you have most of
+  function bestDart(items) {
+    const darts = countDarts(items);
+    const most = darts.reduce((a, b) => (b.quantity > a.quantity ? b : a));
+    return darts.find(({ quantity }) => quantity >= 100) ?? (most.quantity ? most : null);
+  }
+
+  // Says which darts to use wherever a blowpipe is suggested
+  function nameDarts(rows, dart) {
+    const label = (item) => (dart && /blowpipe/i.test(item?.name) ? { ...item, name: `${item.name} with ${dart.name}s` } : item);
+    return rows.map(({ slot, best, others }) => ({ slot, best: label(best), others: others.map(label) }));
+  }
+
   function square(item, label) {
     const cell = document.createElement("div");
     cell.className = "slot";
@@ -138,7 +164,8 @@ const Gear = (() => {
         summary.textContent = style;
         const items = Bank.items();
         const rows = pick(setup, items);
-        details.append(summary, picture(rows, pack(setup, rows, items)), table(rows));
+        const named = nameDarts(rows, bestDart(items));
+        details.append(summary, picture(named, pack(setup, named, items)), table(named));
         element.append(details);
       });
     }
@@ -146,5 +173,5 @@ const Gear = (() => {
     Bank.onChange(draw);
   }
 
-  return { matcher, pick, show, picture, table };
+  return { matcher, pick, show, picture, table, DARTS, countDarts, bestDart, nameDarts };
 })();

@@ -16,7 +16,7 @@ type Item = { id: number, name: string };
 type Slots = Record<string, Item[]>;
 type Request = {
   id: number, monster: [number, string], levels: Record<string, number>, onTask: boolean, wild: boolean,
-  boost?: keyof typeof Potion, heart?: string, dart?: number, kandarin: boolean, best: boolean,
+  boost?: keyof typeof Potion, heart?: string, dart?: number, darts: number[], kandarin: boolean, best: boolean,
   setups: { slots: Slots, lowHealth: boolean, kind?: 'melee' | 'ranged' | 'magic' }[],
 };
 
@@ -65,14 +65,16 @@ function solve(request: Request, { slots, lowHealth, kind: wanted }: Request['se
     ranged: levels.ranged, mining: levels.mining, herblore: levels.herblore, farming: levels.farming,
   };
 
+  let { dart } = request;
+
   function build(worn: Record<string, Item | undefined>, style: any, spell: any): any {
     const equipment: any = {
       head: null, cape: null, neck: null, ammo: null, weapon: null, body: null, shield: null, legs: null, hands: null, feet: null, ring: null,
     };
     for (const [slot, item] of Object.entries(worn)) if (item) equipment[slot] = find(item) ?? null;
     if (equipment.weapon?.isTwoHanded) equipment.shield = null;
-    if (/blowpipe/i.test(equipment.weapon?.name) && request.dart) {
-      equipment.weapon = { ...equipment.weapon, itemVars: { blowpipeDartId: request.dart, blowpipeDartName: byId.get(request.dart)?.name } };
+    if (/blowpipe/i.test(equipment.weapon?.name) && dart) {
+      equipment.weapon = { ...equipment.weapon, itemVars: { blowpipeDartId: dart, blowpipeDartName: byId.get(dart)?.name } };
     }
     if (equipment.ammo && ammoApplicability(equipment.weapon?.id, equipment.ammo.id) === AmmoApplicability.INVALID) equipment.ammo = null;
 
@@ -178,7 +180,16 @@ function solve(request: Request, { slots, lowHealth, kind: wanted }: Request['se
   const player = build(worn, best.style, best.spell);
   const calc = new PlayerVsNPCCalc(player, monster, {});
   if (player.equipment.weapon?.isTwoHanded) worn.shield = undefined;
+  // The same gear with each kind of dart
+  let darts;
+  if (/blowpipe/i.test(worn.weapon?.name ?? '') && best.dps > 0) {
+    darts = request.darts.map((id) => {
+      dart = id;
+      return { id, dps: dps(worn, best.style, best.spell) };
+    });
+  }
   return {
+    darts,
     worn: Object.fromEntries(Object.entries(worn).filter(([, item]) => item).map(([slot, item]) => [slot, item!.id])),
     twoHanded: Boolean(player.equipment.weapon?.isTwoHanded),
     dps: best.dps,

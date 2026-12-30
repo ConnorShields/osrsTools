@@ -3,7 +3,9 @@ const SLOT_NAMES = ["weapon", "shield", "head", "neck", "cape", "body", "legs", 
 const MAXED = Object.fromEntries(["attack", "strength", "defence", "hitpoints", "ranged", "magic", "prayer", "mining", "herblore", "farming"]
   .map((skill) => [skill, 99]));
 
-const DARTS = [["Dragon dart", 11230], ["Amethyst dart", 25849], ["Rune dart", 811], ["Adamant dart", 810], ["Mithril dart", 809]];
+const GUESS_DART = "Adamant dart"; // when there are none in your bank
+const BOWFA = /^bow of faerdhinen(?!.*inactive)/i;
+const CRYSTAL = /^crystal (helm|body|legs)(?!.*inactive)/i;
 
 const byId = (id) => document.getElementById(id);
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
@@ -143,6 +145,20 @@ function pickFrom(names, slot, bank) {
   return found;
 }
 
+// The same setup with a Bow of Faerdhinen and crystal armour, which needs no darts. Null if you don't own the bow.
+function withBowfa(slots, items) {
+  const wiki = (name) => ({ id: data.ids[name]?.[0], name, quantity: 1 });
+  const all = items ?? ["Bow of Faerdhinen", "Crystal helm", "Crystal body", "Crystal legs"].map(wiki).filter(({ id }) => id);
+  const bow = all.find(({ name }) => BOWFA.test(name));
+  if (!bow) return null;
+  const result = { ...slots, weapon: [bow], unlisted: false };
+  for (const [slot, word] of [["head", "helm"], ["body", "body"], ["legs", "legs"]]) {
+    const crystal = all.find(({ name }) => CRYSTAL.test(name) && name.toLowerCase().startsWith(`crystal ${word}`));
+    if (crystal) result[slot] = [crystal, ...slots[slot].filter(({ id }) => id !== crystal.id)];
+  }
+  return result;
+}
+
 // The wiki's inventory, using what you own. Anything you don't have becomes a similar item, or food.
 function packBag(setup, rows, kind, items) {
   const wanted = setup.inventory.length ? [...setup.inventory] : [
@@ -269,12 +285,23 @@ function calculate() {
 
   byId("status").textContent = "Working out your DPS…";
   const levels = { ...MAXED, ...(items && Bank.levels()) };
-  const dart = items ? DARTS.find(([name]) => Bank.count(name) > 0) : DARTS[0];
+  const dart = items ? Gear.bestDart(items) ?? Gear.DARTS.find(({ name }) => name === GUESS_DART) : Gear.DARTS[0];
   const heart = items?.find(({ name }) => name === "Saturated heart") ?? items?.find(({ name }) => name === "Imbued heart");
   pending = { id: ++request, ready, without, items };
   // Also try every weapon you own, in case one the wiki leaves out does better
   const extra = items ? ready.filter(({ setup, slots }) => !slots.unlisted && kindOf(setup.name) && !/dharok/i.test(setup.name)) : [];
   pending.extra = extra;
+  pending.dart = dart;
+  // Darts run out, so compare every blowpipe setup with a bow that doesn't need them
+  const isBlowpipe = ({ name }) => /blowpipe/i.test(name);
+  // Including where it's only the special attack weapon
+  const blowpipes = ({ setup, slots }) => [...slots.weapon, ...((kindOf(setup.name) ?? boss.kind) === "ranged" ? slots.special : [])].filter(isBlowpipe);
+  const pipes = ready.filter((entry) => blowpipes(entry).length);
+  const bows = pipes
+    .map((entry) => ({ of: entry, setup: { ...entry.setup, name: `${entry.setup.name} (no darts)` }, slots: withBowfa(entry.slots, items) }))
+    .filter(({ slots }) => slots);
+  pending.bows = bows;
+  pending.pipes = pipes;
   const forWorker = ({ setup, slots }, weapons) => ({
     slots: { ...Object.fromEntries(SLOT_NAMES.map((slot) => [slot, slots[slot]])), ...(weapons && { weapon: weapons }) },
     kind: kindOf(setup.name) ?? boss.kind,
@@ -289,12 +316,15 @@ function calculate() {
     wild: Boolean(boss.wild),
     boost: boss.boost,
     heart: heart?.name,
-    dart: dart?.[1],
+    dart: dart.id,
+    darts: Gear.DARTS.map(({ id }) => id),
     kandarin: !items || Boolean(Bank.diaries()?.Kandarin?.includes("Hard")),
     best: Boolean(items),
     setups: [
       ...ready.map((entry) => forWorker(entry)),
       ...extra.map((entry) => forWorker(entry, pickFrom(poolFor(kindOf(entry.setup.name)).weapon, "weapon", bank))),
+      ...bows.map((entry) => ({ ...forWorker(entry), kind: "ranged" })),
+      ...pipes.map((entry) => ({ ...forWorker(entry, blowpipes(entry)), kind: "ranged" })),
     ],
   });
 }
@@ -314,11 +344,61 @@ function time(seconds) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
+// The DPS of each dart, with the bow for comparison
+function dartTable(darts, used, bow, items) {
+  const owned = Gear.countDarts(items ?? []);
+  const rows = darts.map(({ id, dps }) => ({ ...owned.find((dart) => dart.id === id), dps }))
+    // Weak darts only matter if you have some
+    .filter(({ quantity }, index) => index < 5 || quantity);
+  if (bow) rows.push({ name: bow.label, dps: bow.result.dps });
+  rows.sort((a, b) => b.dps - a.dps);
+
+  const table = document.createElement("table");
+  table.className = "darts";
+  const heading = table.createTHead().insertRow();
+  for (const text of ["Blowpipe darts", ...(items ? ["In your bank"] : []), "DPS"]) {
+    const cell = document.createElement("th");
+    cell.textContent = text;
+    if (text !== "Blowpipe darts") cell.className = "num";
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const { id, name, quantity, dps } of rows) {
+    const row = body.insertRow();
+    if (used && id === used.id) row.className = "used";
+    row.insertCell().textContent = `${name}${used && id === used.id ? " (used here)" : ""}`;
+    for (const text of [...(items ? [quantity?.toLocaleString("en-US") ?? "-"] : []), dps.toFixed(2)]) {
+      const cell = row.insertCell();
+      cell.className = "num";
+      cell.textContent = text;
+    }
+  }
+  return table;
+}
+
 function drawResults(results) {
-  const { ready, without, items, extra } = pending;
+  const { ready, without, items, extra, bows, pipes, dart } = pending;
   const wasOpen = new Map([...byId("setups").children].map((details) => [details.dataset.name, details.open]));
-  const ranked = ready.map((entry, index) => ({ ...entry, result: results[index], other: results[ready.length + extra.indexOf(entry)] })).filter(({ result }) => result)
-    .sort((a, b) => b.result.dps - a.result.dps);
+  const ranked = ready.map((entry, index) => ({ ...entry, result: results[index], other: results[ready.length + extra.indexOf(entry)] })).filter(({ result }) => result);
+  // Where another weapon wins, show what the blowpipe would do with each dart
+  pipes.forEach((pipe, index) => {
+    const entry = ranked.find(({ setup }) => setup === pipe.setup);
+    const darts = results[ready.length + extra.length + bows.length + index]?.darts;
+    if (!entry || entry.result.darts || !entry.result.dps || !darts) return;
+    entry.darts = darts;
+    const weapon = pipe.slots.weapon.find(({ id }) => id === entry.result.worn.weapon);
+    entry.bow = { result: entry.result, label: `${weapon.name} (used here)` };
+  });
+  bows.forEach((bow, index) => {
+    const result = results[ready.length + extra.length + index];
+    const blowpipe = ranked.find(({ setup }) => setup === bow.of.setup);
+    if (!result?.dps || !blowpipe?.result.darts) return;
+    const crystal = ["head", "body", "legs"].some((slot) => CRYSTAL.test(bow.slots[slot].find(({ id }) => id === result.worn[slot])?.name));
+    blowpipe.bow = { result, label: `${bow.slots.weapon[0].name}${crystal ? " with crystal armour" : ""}` };
+    // Worth its own setup if it beats at least one of the darts you might use
+    if (blowpipe.result.darts.slice(0, 5).some(({ dps }) => result.dps > dps)) ranked.push({ setup: bow.setup, slots: bow.slots, result });
+  });
+  ranked.sort((a, b) => b.result.dps - a.result.dps);
   byId("status").textContent = [
     ranked.length ? "" : "None of these setups can be used here.",
     without.length ? `You don't own a weapon for: ${without.join(", ")}.` : "",
@@ -336,14 +416,14 @@ function drawResults(results) {
   const body = table.createTBody();
   byId("setups").replaceChildren();
 
-  ranked.forEach(({ setup, slots, result, other }, index) => {
+  ranked.forEach(({ setup, slots, result, other, bow, darts = result.darts }, index) => {
     const chosen = (slot) => slots[slot].find(({ id }) => id === result.worn[slot]);
     const crystalBow = /^(bow of faerdhinen|crystal bow)/i.test(chosen("weapon").name); // crystal armour only helps these
-    const rows = SLOT_NAMES.map((slot) => {
+    const rows = Gear.nameDarts(SLOT_NAMES.map((slot) => {
       if (slot === "shield" && result.twoHanded) return { slot: "Shield", best: { name: "None", note: "two-handed weapon" }, others: [] };
       const best = slot === "special" ? slots.special.find(({ id }) => id !== result.worn.weapon) : chosen(slot);
       return { slot: capital(slot), best: best ?? null, others: slots[slot].filter((item) => item !== best && (crystalBow || !/^crystal (helm|body|legs)/i.test(item.name))) };
-    });
+    }), dart);
     const weapon = chosen("weapon");
 
     const row = body.insertRow();
@@ -351,7 +431,7 @@ function drawResults(results) {
     const numbers = result.dps > 0
       ? [result.dps.toFixed(2), result.maxHit, `${(result.accuracy * 100).toFixed(1)}%`, time(result.seconds)]
       : ["Can't hurt it", "-", "-", "-"];
-    for (const text of [setup.name, weapon.name]) row.insertCell().textContent = text;
+    for (const text of [setup.name, result.darts ? `${weapon.name} (${dart.name}s)` : weapon.name]) row.insertCell().textContent = text;
     for (const text of numbers) {
       const cell = row.insertCell();
       cell.className = "num";
@@ -368,10 +448,15 @@ function drawResults(results) {
     using.textContent = `Using ${result.style} with ${result.with}${/dharok/i.test(setup.name) ? " at 1 health" : ""}.${slots.unlisted ? " You don't own a weapon the wiki lists here, so this is your best other one." : ""}`;
     if (extra.some((entry) => entry.setup === setup) && other?.dps > result.dps * 1.05) {
       const better = items.find(({ id }) => id === other.worn.weapon);
-      using.append(` Your ${better.name} isn't on the wiki's list here, but would do ${other.dps.toFixed(2)} DPS.`);
+      using.append(` Your ${better.name} isn't on the wiki's list here, but would do ${other.dps.toFixed(2)} DPS${other.darts ? ` with ${dart.name}s` : ""}.`);
     }
     const kind = kindOf(setup.name) ?? boss.kind ?? (/ranged/.test(result.style) ? "ranged" : /stab|slash|crush/.test(result.style) ? "melee" : "magic");
-    details.append(summary, using, Gear.picture(rows, packBag(setup, rows, kind, items)), Gear.table(rows));
+    if (result.darts && items) {
+      using.append(Gear.bestDart(items)
+        ? " It uses the best darts you have at least 100 of. Darts already loaded in your blowpipe aren't counted."
+        : ` You have no darts in your bank, so this assumes ${dart.name}s.`);
+    }
+    details.append(summary, using, ...(darts ? [dartTable(darts, result.darts && dart, bow, items)] : []), Gear.picture(rows, packBag(setup, rows, kind, items)), Gear.table(rows));
     byId("setups").append(details);
   });
 }

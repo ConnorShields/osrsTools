@@ -72,6 +72,7 @@ Search for a boss or pick one from the list. You get a short strategy, then your
 
 - Gear is the highest DPS you own from the wiki's recommendations. Without a bank connected, it shows the wiki's top picks at level 99.
 - If you own nothing on a boss's list for a slot, it uses items recommended at other bosses.
+- Wherever a blowpipe is an option, it says which darts to use and lists the DPS of each kind. If a Bow of Faerdhinen beats some of them, it gets its own "(no darts)" setup.
 - Pick the form you're fighting, and whether you're on a Slayer task, to update the numbers.
 - DPS comes from the [OSRS Wiki's calculator](https://github.com/weirdgloop/osrs-dps-calc), running in your browser. It assumes full Defence, one player and no special attacks or thralls.
 
