@@ -28,10 +28,13 @@ type Fight = { limit: number, phases: { monster: [number, string], nth?: number,
 
 const byId = new Map(availableEquipment.map((item) => [item.id, item]));
 const canonical = new Map(Object.entries(equipmentAliases).flatMap(([id, others]) => others.map((other) => [other, Number(id)])));
+// The calculator searches this whole list for every item each time it runs, which took most of the time.
+// find() below does the same job, so there's nothing left for it to look for.
+for (const id of Object.keys(equipmentAliases)) delete (equipmentAliases as any)[id];
 const monsters = getMonsters();
 
 function find({ id, name }: Item) {
-  return byId.get(id) ?? byId.get(canonical.get(id) ?? -1) ?? availableEquipment.find((item) => item.name === name);
+  return byId.get(canonical.get(id) ?? id) ?? byId.get(id) ?? availableEquipment.find((item) => item.name === name);
 }
 
 const SPELLS: [string, number, string?][] = [
