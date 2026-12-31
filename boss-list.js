@@ -2,6 +2,7 @@
 // targets: [label, the DPS calculator's monster id, version]. taskOnly: you need a Slayer task to fight it.
 // setupPerTarget: the wiki names some setups after one target.
 // kind: the style of setups whose name doesn't say.
+// pouch: spells for the rune pouch, where the wiki only explains them in its text. Or a note instead.
 // wild: in the Wilderness, where some weapons are stronger.
 // boost: potions only found inside a raid. page: the wiki page, where it isn't "<name>/Strategies".
 const BOSSES = [
@@ -35,7 +36,7 @@ const BOSSES = [
     "Switch to Protect from Magic when she throws the white orb, which hits up to 50 and knocks you back.",
     "Don't step on the bear traps.",
   ] },
-  { name: "Barrows", targets: [["Dharok", 1673, ""], ["Ahrim", 1672, ""], ["Karil", 1675, ""], ["Guthan", 1674, ""], ["Torag", 1676, ""], ["Verac", 1677, ""]], steps: [
+  { name: "Barrows", pouch: "Leave your rune pouch empty. It's for the runes you get from the chest.", targets: [["Dharok", 1673, ""], ["Ahrim", 1672, ""], ["Karil", 1675, ""], ["Guthan", 1674, ""], ["Torag", 1676, ""], ["Verac", 1677, ""]], steps: [
     "Use Magic on the four melee brothers, and Ranged on Ahrim.",
     "Pray Melee for Dharok, Guthan, Torag and Verac, Missiles for Karil, and Magic for Ahrim. Verac can still hit through it.",
     "Kill Dharok and the other dangerous brothers first, while you have the most prayer.",
@@ -68,7 +69,7 @@ const BOSSES = [
     "Keep Protect from Magic on between combos, and run off the lava pools.",
     "Ghosts come from 400 health. Pray against each in order, or use the ghostless method with the timer.",
   ] },
-  { name: "Chambers of Xeric", boost: "OVERLOAD_PLUS", targets: [["Olm: head", 7551, "Head (Normal)"], ["Olm: melee claw", 7552, "Left claw (Normal)"], ["Olm: mage claw", 7550, "Right claw (Normal)"], ["Tekton", 7540, "Normal"]], steps: [
+  { name: "Chambers of Xeric", pouch: ["Thrall", "Death Charge"], boost: "OVERLOAD_PLUS", targets: [["Olm: head", 7551, "Head (Normal)"], ["Olm: melee claw", 7552, "Left claw (Normal)"], ["Olm: mage claw", 7550, "Right claw (Normal)"], ["Tekton", 7540, "Normal"]], steps: [
     "Rooms are random. Gather herbs and make overloads, restores and brews on the way.",
     "Drain Tekton's Defence first, and step back when he stops to swing.",
     "At Olm, kill the mage claw first, then the melee claw. Running around his head makes him turn and miss attacks.",
@@ -101,7 +102,7 @@ const BOSSES = [
     "In the Wilderness. Use Magic from a distance and pray Protect from Missiles.",
     "When he shouts \"Rain of knowledge!\", run out of the area where the books land.",
   ] },
-  { name: "Dagannoth Kings", setupPerTarget: true, targets: [["Rex", 2267, ""], ["Prime", 2266, ""], ["Supreme", 2265, ""]], steps: [
+  { name: "Dagannoth Kings", pouch: (setup) => (/tribrid/i.test(setup) ? ["Death Charge"] : ["Blood Barrage", "Ice Barrage"]), setupPerTarget: true, targets: [["Rex", 2267, ""], ["Prime", 2266, ""], ["Supreme", 2265, ""]], steps: [
     "Use Magic on Rex (pray Melee), Ranged on Prime (pray Magic) and Melee on Supreme (pray Missiles).",
     "If Prime is attacking, always pray Magic. He hits up to 50.",
     "For an easy Rex, trap him behind the eastern wall and use Magic, out of the others' reach.",
@@ -136,7 +137,7 @@ const BOSSES = [
     "Sol: don't keep Protect from Melee on. Step out of his spear and shield attacks as he moves.",
     "Pray Melee only as each hit of his triple attack lands, then turn it off again.",
   ] },
-  { name: "General Graardor", targets: [["Graardor", 2215, ""]], steps: [
+  { name: "General Graardor", pouch: ["Blood Barrage"], targets: [["Graardor", 2215, ""]], steps: [
     "Tanking: pray Protect from Melee, because his melee is the deadliest hit in the room.",
     "Solo with Ranged: pray Protect from Missiles and run laps so he never reaches you.",
     "Clear the three minions after him, and use the time to heal before he respawns.",
@@ -238,7 +239,7 @@ const BOSSES = [
     "Charge the totems with Magic after each phase.",
     "Phase 3 turns off your prayer when it's right, so turn it back on for every attack.",
   ] },
-  { name: "Royal Titans", targets: [["Branda (fire)", 12596, ""], ["Eldric (ice)", 14147, ""]], steps: [
+  { name: "Royal Titans", pouch: ["Fire Wave", "Water Wave"], targets: [["Branda (fire)", 12596, ""], ["Eldric (ice)", 14147, ""]], steps: [
     "Use Protect from Melee up close. Use melee when you can reach a Titan, and Ranged when you can't.",
     "Kill the elementals with the opposite spell: water for fire, and fire for ice.",
     "Below 35% health the second phase starts. Stand on the marked safe tile for each blast.",
@@ -330,7 +331,7 @@ const BOSSES = [
     "Its attack ignores prayer, so just use your damage prayer and heal often.",
     "It attacks very quickly but hits low. Go home to refill between kills.",
   ] },
-  { name: "Tombs of Amascut", boost: "SMELLING_SALTS", targets: [["Akkha", 11789, ""], ["Ba-Ba", 11778, ""], ["Kephri", 11719, "Shielded"], ["Zebak", 11730, "Normal"], ["Elidinis' Warden P3", 11761, "Damaged"], ["Tumeken's Warden P3", 11762, "Damaged"]], steps: [
+  { name: "Tombs of Amascut", pouch: ["Thrall", "Death Charge"], boost: "SMELLING_SALTS", targets: [["Akkha", 11789, ""], ["Ba-Ba", 11778, ""], ["Kephri", 11719, "Shielded"], ["Zebak", 11730, "Normal"], ["Elidinis' Warden P3", 11761, "Damaged"], ["Tumeken's Warden P3", 11762, "Damaged"]], steps: [
     "Akkha: match his style with prayer, kill the shadows, and dodge the glowing quarters.",
     "Ba-Ba: pray Melee, dodge the rocks, and climb past the boulders. Drain her Defence.",
     "Kephri: break the shield, kill the swarms before they heal it, and move off the fire.",
@@ -343,7 +344,7 @@ const BOSSES = [
     "Move when fire bombs fall, or take over 40.",
     "Its shield drops for a moment after a swap. Hit it then with a slow, heavy weapon for bonus damage.",
   ] },
-  { name: "TzHaar Fight Cave", targets: [["TzTok-Jad", 3127, ""]], steps: [
+  { name: "TzHaar Fight Cave", pouch: ["Thrall"], targets: [["TzTok-Jad", 3127, ""]], steps: [
     "Use Ranged, and pray Missiles or Melee against the biggest monster each wave.",
     "Use the rocks to trap melee monsters, and kill the bats quickly as they drain prayer.",
     "Pray Magic when a Ket-Zek is out. It hits up to 49.",
@@ -383,7 +384,7 @@ const BOSSES = [
     "Step through the shadow waves, which turn your prayers off.",
     "Kill the void flares before they explode and heal him. Beat the Judge between phases.",
   ] },
-  { name: "Zulrah", targets: [["Green (Ranged)", 2042, "Serpentine"], ["Blue (Magic)", 2044, "Tanzanite"], ["Red (Melee)", 2043, "Magma"]], steps: [
+  { name: "Zulrah", pouch: ["Thrall"], targets: [["Green (Ranged)", 2042, "Serpentine"], ["Blue (Magic)", 2044, "Tanzanite"], ["Red (Melee)", 2043, "Magma"]], steps: [
     "Use Magic on green and red, and Ranged on blue.",
     "Pray Missiles for green and Magic for blue. For red, don't pray: move away before the tail lands.",
     "She follows one of four rotations. Learn the first few steps, and stand on the safe tiles.",

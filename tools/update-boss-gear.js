@@ -5,6 +5,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const { BOSSES, SWAPS } = require("../boss-list.js");
+const Runes = require("../runes.js");
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, "item-names.json"), "utf8"));
 const allItems = Object.entries(names).filter(([, name]) => typeof name === "string").map(([id, name]) => [Number(id), name]);
 
@@ -136,6 +137,36 @@ function readSetup(params) {
   return slots;
 }
 
+// The spells a pouch on the wiki is for, most useful first. It lists the runes, but rarely says why.
+const GUESSES = [
+  ["Thrall", "Death Charge", "Greater Corruption", "Demonic Offering", "Sinister Offering"],
+  ["Ice Barrage", "Shadow Barrage", "Blood Barrage", "Ice Burst", "Shadow Rush"],
+  ["Vengeance"],
+  ["Crumble Undead", "Fire Surge", "Fire Wave", "Water Wave", "High Level Alchemy", "Teleport to House"],
+];
+// Where the wiki's text says blood, death and soul runes are for Death Charge, not Blood Barrage
+const DEATH_CHARGE = ["Fortis Colosseum", "Grotesque Guardians"];
+const DROPS_BONES = ["Alchemical Hydra"];
+const DROPS_ASHES = ["Demonic gorilla", "Tormented Demon"];
+function spellsFor(boss, { params }, inventory) {
+  const runes = [1, 2, 3, 4].map((i) => cleanName((params[i] ?? "").split("\\")[0]).replace(/ runes?$/i, ""))
+    .filter(Boolean).map((rune) => rune[0].toUpperCase() + rune.slice(1).toLowerCase());
+  const single = new Set(runes.flatMap((rune) => Runes.COMBINED[rune] ?? rune));
+  const cost = (name) => Object.keys(Runes.SPELLS[name === "Thrall" ? Runes.THRALLS[0] : name][2]);
+  const books = GUESSES.map((names) => names.filter((name) => cost(name).every((rune) => single.has(rune))));
+  // Some pouches leave Soul runes loose in the inventory
+  if (books[0].includes("Thrall") && single.has("Death") && !books[0].includes("Death Charge")) books[0].splice(1, 0, "Death Charge");
+  books[0] = books[0].filter((name) => (name !== "Greater Corruption" || boss.name === "Phantom Muspah")
+    && (name !== "Demonic Offering" || DROPS_ASHES.includes(boss.name)) && (name !== "Sinister Offering" || DROPS_BONES.includes(boss.name)));
+  const used = (names) => {
+    const needed = new Set(names.flatMap(cost));
+    return runes.filter((rune) => (Runes.COMBINED[rune] ?? [rune]).some((part) => needed.has(part))).length;
+  };
+  const arceuus = inventory.includes("Book of the Dead") || DEATH_CHARGE.includes(boss.name);
+  const order = arceuus ? [0, 1, 2, 3] : [1, 0, 2, 3];
+  return order.map((index) => books[index]).reduce((a, b) => (used(b) > used(a) ? b : a));
+}
+
 // { title: wikitext } for every boss, asking for many pages at once to go easy on the wiki
 async function readPages(titles) {
   const pages = {};
@@ -184,16 +215,34 @@ async function saveIcons(wanted) {
     const text = pages[titleOf(boss)];
     const gear = templates(text, "Recommended equipment");
     const bags = templates(text, "Inventory").filter(({ params }) => Object.keys(params).some((key) => /^\d+$/.test(key)));
+    const pouches = templates(text, "Rune pouch");
+    const breaks = (pattern) => [...text.matchAll(pattern)].map(({ index }) => index);
+    const tabs = breaks(/^(\|-\||<\/?tabber>)/gm);
+    // Not "Inventory" headings, as those split a setup in two
+    const headings = breaks(/^==(?!.*inventory).*==\s*$/gim);
     setups[boss.name] = gear.map(({ start, params }, index) => {
       const end = gear[index + 1]?.start ?? Infinity;
-      const bag = bags.find((other) => other.start > start && other.start < end) ?? bags.find((other) => other.start > start) ?? bags[0];
+      // The one in the same tab or section, below the gear or above it. Otherwise the next one down.
+      const nearby = (edges) => {
+        const from = edges.findLast((at) => at < start);
+        const to = edges.find((at) => at > start);
+        if (from === undefined || to === undefined) return undefined;
+        const inside = bags.filter((other) => other.start > from && other.start < to);
+        return inside.find((other) => other.start > start && other.start < end) ?? inside.findLast((other) => other.start < start) ?? null;
+      };
+      const inTab = nearby(tabs);
+      const bag = (inTab === undefined ? nearby(headings) : inTab) ?? bags.find((other) => other.start > start) ?? bags.findLast((other) => other.start < start);
       const inventory = [];
       for (let i = 1; bag && i <= 28; i++) {
         const item = (bag.params[i] ?? "").split("\\")[0];
         const name = item && !/^(none|blank|empty)$/i.test(item) ? option(item) : null;
         if (name) inventory.push(name);
       }
-      return { name: plain(params.style ?? "") || "Recommended", slots: readSetup(params), inventory };
+      // A pouch belongs to the inventory above it
+      const nextBag = bags.find((other) => other.start > bag?.start)?.start ?? Infinity;
+      const pouch = pouches.find((other) => other.start > bag?.start && other.start < nextBag);
+      const spells = pouch ? spellsFor(boss, pouch, inventory) : [];
+      return { name: plain(params.style ?? "") || "Recommended", slots: readSetup(params), inventory, ...(spells.length && { spells }) };
     }).filter(({ slots }) => slots.weapon);
     // Some tables only list a weapon, which can't be compared with full setups
     const full = setups[boss.name].filter(({ slots }) => slots.body && slots.legs);
@@ -213,5 +262,5 @@ async function saveIcons(wanted) {
   // Potions and food that can stand in for the wiki's
   const swaps = new Set(Object.values(SWAPS).flat().map((name) => name.toLowerCase()));
   const swapIds = allItems.filter(([, name]) => swaps.has(name.toLowerCase().replace(/ ?\(\d\)$/, ""))).map(([id]) => id);
-  await saveIcons([...new Set([...Object.values(ids).flat(), ...swapIds])]);
+  await saveIcons([...new Set([...Object.values(ids).flat(), ...swapIds, ...Object.values(Runes.IDS)])]);
 })();

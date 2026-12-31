@@ -174,7 +174,10 @@ const Gear = (() => {
         const items = Bank.items();
         const rows = pick(setup, items);
         const named = nameDarts(rows, bestDart(items));
-        details.append(summary, picture(named, pack(setup, named, items)), table(named));
+        details.append(summary, picture(named, pack(setup, named, items)));
+        const plan = setup.spells && Runes.plan({ spells: setup.spells, items, level: Bank.levels()?.magic, quest: Bank.quest });
+        if (plan) details.append(Runes.draw(plan, { items }));
+        details.append(table(named));
         element.append(details);
       });
     }

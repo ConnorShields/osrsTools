@@ -211,6 +211,42 @@ function packBag(setup, rows, kind, items) {
   return bag;
 }
 
+// What goes in the rune pouch. Adds the pouch and the Book of the Dead to the bag if the spells need them.
+function pouchFor(setup, rows, result, bag, items) {
+  const attack = Runes.SPELLS[result.style] ? result.style : null;
+  const holds = (pattern) => bag.some(({ name }) => pattern.test(name));
+  if (!attack && !holds(/rune pouch/i)) return null;
+  const listed = setup.spells ?? (typeof boss.pouch === "function" ? boss.pouch(setup.name) : boss.pouch);
+  if (typeof listed === "string" && !attack) {
+    const note = document.createElement("p");
+    note.className = "note";
+    note.textContent = listed;
+    return note;
+  }
+  const plan = Runes.plan({
+    spells: Array.isArray(listed) ? listed : ["Thrall"], attack, items, level: { ...MAXED, ...(items && Bank.levels()) }.magic,
+    worn: rows.filter(({ slot, best }) => ["Weapon", "Shield"].includes(slot) && best).map(({ best }) => best.name), quest: Bank.quest,
+  });
+  if (!plan) return null;
+
+  const add = (names) => {
+    const wiki = (name) => data.ids[name] && { id: data.ids[name][0], name };
+    const item = names.map((name) => (items ? items.find((other) => other.name === name) : wiki(name))).find(Boolean);
+    const food = bag.findLastIndex(({ name }) => [...SWAPS.food, ...SWAPS.quickFood].includes(name));
+    if (item && (food >= 0 || bag.length < 28)) bag.splice(bag.length < 28 ? bag.length : food, bag.length < 28 ? 0 : 1, item);
+    return item;
+  };
+  const pouch = holds(/rune pouch/i) || add(SWAPS.pouch);
+  if (plan.spells.some((name) => Runes.THRALLS.includes(name)) && !holds(/^book of the dead$/i) && !add(["Book of the Dead"])) {
+    plan.notes.push("There's no Book of the Dead in your bank.");
+  }
+  if (!listed && !attack && plan.spells.length) plan.notes.push("The wiki has no rune list for this setup, so this is a suggestion.");
+  // Four runes need the divine pouch
+  const small = bag.findIndex(({ name }) => name === "Rune pouch");
+  if (!items && plan.runes.length > 3 && small >= 0) bag[small] = { id: data.ids["Divine rune pouch"][0], name: "Divine rune pouch" };
+  return Runes.draw(plan, { attack, items, title: pouch ? "Rune pouch" : "Runes to bring" });
+}
+
 // Some bosses have setups named after one form, such as "Blue Moon", which are only for that form
 function setupsFor([label]) {
   if (boss.noGear) return [];
@@ -458,7 +494,9 @@ function drawResults(results) {
           : " It uses the best darts you have at least 100 of."
         : ` You have no darts in your bank, so this assumes ${dart.name}s.`);
     }
-    details.append(summary, using, ...(darts ? [dartTable(darts, result.darts && dart, bow, items)] : []), Gear.picture(rows, packBag(setup, rows, kind, items)), Gear.table(rows));
+    const bag = packBag(setup, rows, kind, items);
+    const pouch = pouchFor(setup, rows, result, bag, items);
+    details.append(summary, using, ...(darts ? [dartTable(darts, result.darts && dart, bow, items)] : []), Gear.picture(rows, bag), ...(pouch ? [pouch] : []), Gear.table(rows));
     byId("setups").append(details);
   });
 }

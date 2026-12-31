@@ -45,6 +45,7 @@ const CERBERUS_GEAR = {
       "Saradomin godsword", "Dragon warhammer",
     ],
     // The wiki's inventory, with fewer prayer potions as this method skips the ghosts. The last line fills the rest.
+    spells: ["Thrall", "Death Charge"],
     inventory: [
       { options: ["Divine super combat potion(4)", "Super combat potion(4)"], count: 1 },
       { options: ["Prayer potion(4)", "Super restore(4)"], count: 6 },
@@ -94,6 +95,7 @@ const CERBERUS_GEAR = {
     },
     special: ["Zaryte crossbow", /^(toxic|blazing) blowpipe/i, "Tonalztics of Ralos", "Saradomin godsword"],
     // The wiki's inventory, with fewer prayer potions as this method skips the ghosts. The last line fills the rest.
+    spells: ["Thrall", "Death Charge"],
     inventory: [
       { options: ["Divine bastion potion(4)", "Divine ranging potion(4)", "Bastion potion(4)", "Ranging potion(4)"], count: 1 },
       { options: ["Prayer potion(4)", "Super restore(4)"], count: 6 },
