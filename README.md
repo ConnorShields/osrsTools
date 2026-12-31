@@ -71,6 +71,8 @@ There is no cue for the opening combo on attack 1. If the timing doesn't line up
 Search for a boss or pick one from the list. You get a short strategy, then your best gear and a full inventory for each setup, ranked by DPS.
 
 - Gear is the highest DPS you own from the wiki's recommendations. Without a bank connected, it shows the wiki's top picks at level 99.
+- The best setup comes with a second one using your next best weapon, with the DPS difference and any other gear to swap. It considers every weapon the wiki recommends for that style at any boss.
+- Inventories follow the wiki's, but food is always the best you own.
 - If you own nothing on a boss's list for a slot, it uses items recommended at other bosses.
 - If your bank has no dragon, rune, adamant or mithril darts, but has the other three, the missing ones are taken to be in your blowpipe. If more than one is missing, it can't tell.
 - Each rune pouch says which runes go in it, which spells they're for and which spellbook to be on. The wiki lists the runes, and the spells are worked out from them. Spell costs are in `runes.js`.

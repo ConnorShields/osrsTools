@@ -18,6 +18,8 @@ type Request = {
   id: number, monster: [number, string], levels: Record<string, number>, onTask: boolean, wild: boolean,
   boost?: keyof typeof Potion, heart?: string, dart?: number, darts: number[], kandarin: boolean, best: boolean,
   setups: { slots: Slots, lowHealth: boolean, kind?: 'melee' | 'ranged' | 'magic' }[],
+  // For setups by index: the slots to use when looking for a second weapon
+  second: Record<number, Slots>,
 };
 
 const byId = new Map(availableEquipment.map((item) => [item.id, item]));
@@ -189,6 +191,7 @@ function solve(request: Request, { slots, lowHealth, kind: wanted }: Request['se
     });
   }
   return {
+    kind: kindOf(best.style.type),
     darts,
     worn: Object.fromEntries(Object.entries(worn).filter(([, item]) => item).map(([slot, item]) => [slot, item!.id])),
     twoHanded: Boolean(player.equipment.weapon?.isTwoHanded),
@@ -201,6 +204,21 @@ function solve(request: Request, { slots, lowHealth, kind: wanted }: Request['se
   };
 }
 
+// The same weapon when charged, locked or recoloured
+const family = (name: string) => name.toLowerCase().replace(/ ?\([^)]*\)/g, '').replace(/ \d+$/, '').replace(/^(holy|sanguine|corrupted) /, '');
+
+// The best setup again with your next best weapon, and gear picked to suit it
+function solveSecond(request: Request, results: any[]) {
+  const [of] = Object.keys(request.second).map(Number).filter((index) => results[index]?.dps > 0)
+    .sort((a, b) => results[b].dps - results[a].dps);
+  if (of === undefined) return null;
+  const slots = request.second[of];
+  const used = family(slots.weapon.find(({ id }) => id === results[of].worn.weapon)!.name);
+  const weapon = slots.weapon.filter(({ name }) => family(name) !== used);
+  const result = weapon.length ? solve(request, { slots: { ...slots, weapon }, lowHealth: false, kind: results[of].kind }) : null;
+  return result?.dps ? { of, result } : null;
+}
+
 globalThis.onmessage = ({ data }: { data: Request }) => {
   const results = data.setups.map((setup) => {
     try {
@@ -210,5 +228,11 @@ globalThis.onmessage = ({ data }: { data: Request }) => {
       return null;
     }
   });
-  (globalThis as any).postMessage({ id: data.id, results });
+  let second = null;
+  try {
+    second = solveSecond(data, results);
+  } catch (error) {
+    console.error(error);
+  }
+  (globalThis as any).postMessage({ id: data.id, results, second });
 };
