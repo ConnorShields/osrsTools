@@ -17,3 +17,9 @@
 #setups .worn .slot, #setups .pack .slot { background: var(--panel); }
 #setups .darts { width: auto; margin-bottom: 12px; }
 #setups .darts .used { font-weight: 700; }
+
+.sets { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 12px 0; }
+.sets > div { width: min-content; }
+.sets b { display: block; margin-bottom: 6px; }
+.sets .note { margin: 6px 0 0; font-size: 13px; }
+#fight { margin-bottom: 20px; }

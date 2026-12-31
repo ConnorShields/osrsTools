@@ -169,12 +169,14 @@ function secondSlots({ setup, slots }, items, bank) {
 }
 
 // The wiki's inventory, using what you own. Food is the best you have, and anything else you don't have becomes a similar item.
-function packBag(setup, rows, kind, items) {
+// With carried, it packs those switches in place of the wiki's gear.
+function packBag(setup, rows, kind, items, carried = null) {
   const wanted = setup.inventory.length ? [...setup.inventory] : [
     ...rows.filter(({ slot, best }) => slot === "Special" && best).map(({ best }) => best.name),
     SWAPS[kind][0], ...Array(6).fill("Prayer potion"), "Rune pouch", "Teleport to house", ...Array(18).fill("Shark"),
   ];
-  if (!items) return wanted.map((name) => ({ id: (data.ids[name] ?? data.ids[`${name}(4)`] ?? [])[0], name })).filter(({ id }) => id);
+  if (carried) wanted.splice(0, wanted.length, ...wanted.filter((name) => !isGear(name)));
+  if (!items) return trim([...(carried ?? []), ...wanted.map((name) => ({ id: (data.ids[name] ?? data.ids[`${name}(4)`] ?? [])[0], name })).filter(({ id }) => id)]);
 
   const worn = new Set(rows.filter(({ slot }) => slot !== "Special").map(({ best }) => best?.id));
   const left = new Map(items.map((item) => [item.id, item.quantity]));
@@ -210,9 +212,10 @@ function packBag(setup, rows, kind, items) {
     return null;
   }
 
-  const bag = wanted.map(find).filter(Boolean);
+  carried?.forEach(({ id }) => worn.add(id));
+  const bag = trim([...(carried ?? []), ...wanted.map(find).filter(Boolean)]);
   const special = rows.find(({ slot }) => slot === "Special")?.best;
-  if (special && !worn.has(special.id) && !bag.some(({ id }) => id === special.id)) bag.unshift(special);
+  if (!carried && special && !worn.has(special.id) && !bag.some(({ id }) => id === special.id)) bag.unshift(special);
   bag.length = Math.min(bag.length, 28);
   while (bag.length < 28) {
     const food = bestFood();
@@ -220,6 +223,25 @@ function packBag(setup, rows, kind, items) {
     bag.push(food);
   }
   return bag;
+}
+
+// Armour and weapons, but not tools and other things you'd bring whatever you wear
+let gearNames = null;
+function isGear(name) {
+  gearNames ??= new Set(Object.values(data.setups).flat().flatMap(({ slots }) => Object.values(slots).flat()).map(plain));
+  return gearNames.has(plain(name)) && !/pickaxe|^salve|^book of the dead/i.test(name);
+}
+
+// Drops food, then spare doses, until it fits
+function trim(bag) {
+  const result = [...bag];
+  const food = [...SWAPS.food, ...SWAPS.quickFood];
+  while (result.length > 28) {
+    let index = result.findLastIndex(({ name }) => food.includes(name));
+    if (index < 0) index = result.findLastIndex(({ id }, at) => result.findIndex((item) => item.id === id) < at);
+    result.splice(index < 0 ? result.length - 1 : index, 1);
+  }
+  return result;
 }
 
 // What goes in the rune pouch. Adds the pouch and the Book of the Dead to the bag if the spells need them.
@@ -256,6 +278,141 @@ function pouchFor(setup, rows, result, bag, items) {
   const small = bag.findIndex(({ name }) => name === "Rune pouch");
   if (!items && plan.runes.length > 3 && small >= 0) bag[small] = { id: data.ids["Divine rune pouch"][0], name: "Divine rune pouch" };
   return Runes.draw(plan, { attack, items, title: pouch ? "Rune pouch" : "Runes to bring" });
+}
+
+// Whole fights
+
+// For each part, the gear to choose from in each style that works on it
+function fightFor(items, bank) {
+  const phases = (FIGHTS[boss.name] ?? []).map(({ name, target, kinds = ["melee", "ranged", "magic"], nth }) => ({
+    name,
+    monster: target,
+    nth,
+    options: kinds.map((kind) => {
+      const own = data.setups[boss.name].filter((setup) => (kindOf(setup.name) ?? boss.kind) === kind && !/dharok/i.test(setup.name));
+      // Setups named after this part, such as "Blue Moon", or else every setup of this style
+      const named = own.filter((setup) => setup.name === name);
+      const slots = {};
+      for (const slot of SLOT_NAMES) {
+        const names = (named.length ? named : own).flatMap((setup) => setup.slots[slot] ?? []);
+        slots[slot] = names.length || bank ? [...new Set(names)] : poolFor(kind)[slot];
+      }
+      const setup = { name: capital(kind), slots, inventory: [] };
+      return { kind, slots: secondSlots({ setup, slots: optionsFor(setup, bank) }, items, bank) };
+    }).filter(({ slots }) => slots.weapon.length),
+  }));
+  return phases.length ? phases : null;
+}
+
+const listOf = (names) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]);
+
+function drawFight(parts) {
+  const { phases, items, dart } = pending;
+  byId("fight").replaceChildren();
+  const ready = phases?.map((phase, index) => ({ ...phase, ...parts?.[index], done: Boolean(parts?.[index]) })) ?? [];
+  const usable = ready.filter(({ done }) => done);
+  byId("parts").hidden = !usable.length;
+  if (!usable.length) return false;
+
+  const known = new Map(phases.flatMap(({ options }) => options.flatMap(({ slots }) => Object.values(slots).flat())).map((item) => [item.id, item]));
+  const rowsFor = ({ worn, twoHanded }) => Gear.nameDarts(SLOT_NAMES.filter((slot) => slot !== "special").map((slot) => ({
+    slot: capital(slot),
+    best: slot === "shield" && twoHanded ? { name: "None", note: "two-handed weapon" } : known.get(worn[slot]) ?? null,
+    others: [],
+  })), dart);
+  const first = usable.find(({ start }) => start) ?? usable[0];
+  const used = [...new Set(usable.flatMap(({ worn }) => Object.values(worn)))];
+  const carried = used.filter((id) => !Object.values(first.worn).includes(id)).map((id) => known.get(id));
+  // Bring the first special attack weapon you own for the styles you're using
+  const special = usable.flatMap(({ kind, options }) => options.find((option) => option.kind === kind)?.slots.special ?? []);
+  const melee = usable.some(({ kind }) => kind === "melee") ? phases.flatMap(({ options }) => options.filter(({ kind }) => kind === "melee").flatMap(({ slots }) => slots.special)) : [];
+  const spec = [...melee, ...special].find(({ id }) => !used.includes(id));
+
+  const details = document.createElement("details");
+  details.open = true;
+  const summary = document.createElement("summary");
+  summary.textContent = "The whole fight in one trip";
+  const note = document.createElement("p");
+  note.className = "note";
+  note.textContent = carried.length
+    ? `Start in the first set below. Highlighted items are what each part swaps in. The ${carried.length === 1 ? "switch is" : `${carried.length} switches are`} at the top of your inventory. They're the ones that add the most DPS across the fight.`
+    : "One set does it all, so there's nothing to switch.";
+
+  const table = document.createElement("table");
+  const heading = table.createTHead().insertRow();
+  for (const text of ["Part", "Weapon", "DPS", "With every switch"]) {
+    const cell = document.createElement("th");
+    cell.textContent = text;
+    if (/DPS|every/.test(text)) cell.className = "num";
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  const sets = document.createElement("div");
+  sets.className = "sets";
+  const drawn = new Map(); // the title of each different set
+  for (const phase of ready) {
+    const row = body.insertRow();
+    row.insertCell().textContent = phase.name;
+    if (!phase.done) {
+      const cell = row.insertCell();
+      cell.textContent = items ? "You don't own a weapon for this" : "No weapon listed";
+      cell.colSpan = 3;
+      cell.className = "missing";
+      continue;
+    }
+    const rows = rowsFor(phase);
+    row.insertCell().textContent = rows[0].best.name;
+    for (const value of [phase.dps, phase.ideal]) {
+      const cell = row.insertCell();
+      cell.className = "num";
+      cell.textContent = value.toFixed(2);
+    }
+
+    const changed = Object.values(phase.worn).filter((id) => !Object.values(first.worn).includes(id));
+    const key = JSON.stringify([Object.entries(phase.worn).sort(), phase.style]);
+    if (drawn.has(key)) {
+      drawn.get(key).textContent += `, ${phase.name}`;
+      continue;
+    }
+    const set = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = phase.name;
+    const text = document.createElement("p");
+    text.className = "note";
+    text.textContent = `${changed.length ? `Swap in: ${listOf(changed.map((id) => rows.find(({ best }) => best?.id === id).best.name))}. ` : ""}${phase.style} with ${phase.with}.`;
+    set.append(title, Gear.wornPicture(rows, changed), text);
+    if (phase === first) sets.prepend(set);
+    else sets.append(set);
+    drawn.set(key, title);
+  }
+
+  // The wiki's inventory for this boss, without its gear
+  const setups = data.setups[boss.name];
+  const setup = setups.find(({ name, inventory }) => kindOf(name) === first.kind && inventory.length) ?? setups.find(({ inventory }) => inventory.length) ?? setups[0];
+  const bag = packBag(setup, rowsFor(first), first.kind, items, [...carried, ...(spec ? [spec] : [])]
+    .map((item) => Gear.nameDarts([{ best: item, others: [] }], dart)[0].best));
+  for (const kind of boss.boost ? [] : new Set(usable.map((phase) => phase.kind))) {
+    const wanted = SWAPS[kind].map(plain);
+    if (bag.some(({ name }) => wanted.includes(plain(baseName(name))))) continue;
+    const potion = items
+      ? SWAPS[kind].flatMap((name) => [`${name}(4)`, `${name}(3)`, name]).map((name) => items.find((item) => item.name === name)).find(Boolean)
+      : { id: (data.ids[SWAPS[kind][1]] ?? data.ids[`${SWAPS[kind][1]}(4)`])?.[0], name: SWAPS[kind][1] };
+    if (potion?.id) bag.splice(0, bag.length, ...trim([...bag.slice(0, carried.length + (spec ? 1 : 0)), potion, ...bag.slice(carried.length + (spec ? 1 : 0))]));
+  }
+  const caster = usable.find(({ style }) => Runes.SPELLS[style]) ?? first;
+  const pouch = pouchFor(setup, rowsFor(caster), caster, bag, items);
+
+  const scroll = document.createElement("div");
+  scroll.className = "scroll";
+  scroll.append(table);
+  const inventory = document.createElement("div");
+  const label = document.createElement("b");
+  label.textContent = "Inventory";
+  inventory.append(label, Gear.bagPicture(bag));
+  sets.append(inventory);
+  details.append(summary, note, scroll, sets, ...(pouch ? [pouch] : []));
+  byId("fight").append(details);
+  return true;
 }
 
 // Some bosses have setups named after one form, such as "Blue Moon", which are only for that form
@@ -297,6 +454,9 @@ function drawBoss() {
   byId("task").checked = Boolean(boss.taskOnly);
   byId("task").disabled = Boolean(boss.taskOnly);
   byId("setups").replaceChildren();
+  byId("fight").replaceChildren();
+  byId("parts").hidden = true;
+  byId("limit-label").hidden = !FIGHTS[boss.name];
   calculate();
 }
 
@@ -323,6 +483,8 @@ function calculate() {
   byId("options").hidden = !setups.length;
   if (!ready.length) {
     pending = null;
+    byId("fight").replaceChildren();
+    byId("parts").hidden = true;
     byId("results").replaceChildren();
     byId("setups").replaceChildren();
     byId("status").textContent = boss.noGear
@@ -350,6 +512,7 @@ function calculate() {
   pending.bows = bows;
   pending.pipes = pipes;
   pending.choices = ready.map((entry) => secondSlots(entry, items, bank));
+  pending.phases = fightFor(items, bank);
   const forWorker = ({ setup, slots }, weapons) => ({
     slots: { ...Object.fromEntries(SLOT_NAMES.map((slot) => [slot, slots[slot]])), ...(weapons && { weapon: weapons }) },
     kind: kindOf(setup.name) ?? boss.kind,
@@ -368,6 +531,7 @@ function calculate() {
     darts: Gear.DARTS.map(({ id }) => id),
     kandarin: !items || Boolean(Bank.diaries()?.Kandarin?.includes("Hard")),
     best: Boolean(items),
+    fight: pending.phases && { limit: Number(byId("limit").value), phases: pending.phases.map(({ monster, nth, options }) => ({ monster, nth, options })) },
     second: Object.fromEntries(pending.choices.map((slots, index) => [index, slots])
       .filter(([index]) => !/dharok/i.test(ready[index].setup.name))),
     setups: [
@@ -382,7 +546,7 @@ function calculate() {
 function startWorker() {
   const result = new Worker("dps/dps.js");
   result.onmessage = (e) => {
-    if (e.data.id === pending?.id) drawResults(e.data.results, e.data.second);
+    if (e.data.id === pending?.id) drawResults(e.data.results, e.data.second, e.data.fight);
   };
   result.onerror = () => { byId("status").textContent = "The DPS calculator didn't load. Refresh to try again."; };
   return result;
@@ -438,7 +602,7 @@ function comparison(first, second) {
   return ` ${amount} the ${nameOf(first, "weapon")} setup. ${swaps.length ? `Besides the weapon, swap in: ${swaps.join(", ")}.` : "Only the weapon changes."}`;
 }
 
-function drawResults(results, second) {
+function drawResults(results, second, fight) {
   const { ready, without, items, extra, bows, pipes, dart, choices } = pending;
   const wasOpen = new Map([...byId("setups").children].map((details) => [details.dataset.name, details.open]));
   const ranked = ready.map((entry, index) => ({ ...entry, result: results[index], other: results[ready.length + extra.indexOf(entry)] })).filter(({ result }) => result);
@@ -478,6 +642,7 @@ function drawResults(results, second) {
     }
   }
   ranked.sort((a, b) => b.result.dps - a.result.dps);
+  const planned = drawFight(fight);
   byId("status").textContent = [
     ranked.length ? "" : "None of these setups can be used here.",
     without.length ? `You don't own a weapon for: ${without.join(", ")}.` : "",
@@ -520,7 +685,7 @@ function drawResults(results, second) {
 
     const details = document.createElement("details");
     details.dataset.name = title;
-    details.open = wasOpen.get(title) ?? index === 0;
+    details.open = wasOpen.get(title) ?? (index === 0 && !planned);
     const summary = document.createElement("summary");
     summary.textContent = `${title}${result.dps > 0 ? `: ${result.dps.toFixed(2)} DPS` : ""}`;
     const using = document.createElement("p");
@@ -541,8 +706,9 @@ function drawResults(results, second) {
           : " It uses the best darts you have at least 100 of."
         : ` You have no darts in your bank, so this assumes ${dart.name}s.`);
     }
-    const bag = packBag(setup, rows, kind, items);
-    const pouch = pouchFor(setup, rows, result, bag, items);
+    // A planned fight has one inventory for every part, shown above
+    const bag = planned ? null : packBag(setup, rows, kind, items);
+    const pouch = bag && pouchFor(setup, rows, result, bag, items);
     details.append(summary, using, ...(darts ? [dartTable(darts, result.darts && dart, bow, items)] : []), Gear.picture(rows, bag), ...(pouch ? [pouch] : []), Gear.table(rows));
     byId("setups").append(details);
   });
@@ -550,6 +716,7 @@ function drawResults(results, second) {
 
 byId("target").addEventListener("change", calculate);
 byId("task").addEventListener("change", calculate);
+byId("limit").addEventListener("change", calculate);
 
 function find(id) {
   return BOSSES.find(({ name }) => plain(name) === plain(id ?? ""));

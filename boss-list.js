@@ -393,6 +393,87 @@ const BOSSES = [
   ] },
 ];
 
+// Fights that need more than one style, so the gear is planned as one trip with switches. Each part has the
+// monster to work out DPS against, and the styles that work on it (any, if left out). nth picks your best or
+// second best style, for bosses that protect against the one you're using.
+const FIGHTS = {
+  "Chambers of Xeric": [
+    { name: "Olm's mage claw", target: [7550, "Right claw (Normal)"], kinds: ["magic"] },
+    { name: "Olm's melee claw", target: [7552, "Left claw (Normal)"], kinds: ["melee"] },
+    { name: "Olm's head", target: [7551, "Head (Normal)"], kinds: ["ranged", "magic"] },
+    { name: "Tekton", target: [7540, "Normal"], kinds: ["melee"] },
+  ],
+  "Tombs of Amascut": [
+    { name: "Akkha", target: [11789, ""], nth: 0 },
+    { name: "Akkha, when he protects against that", target: [11789, ""], nth: 1 },
+    { name: "Ba-Ba", target: [11778, ""] },
+    { name: "Kephri", target: [11719, "Shielded"] },
+    { name: "Zebak", target: [11730, "Normal"], kinds: ["ranged", "magic"] },
+    { name: "Elidinis' Warden", target: [11761, "Damaged"], kinds: ["ranged", "magic"] },
+    { name: "Tumeken's Warden", target: [11762, "Damaged"], kinds: ["ranged", "magic"] },
+  ],
+  "Theatre of Blood": [
+    { name: "Maiden", target: [8360, "Normal"] },
+    { name: "Bloat", target: [8359, "Normal"] },
+    { name: "Nylocas (grey)", target: [8354, "Normal"], kinds: ["melee"] },
+    { name: "Nylocas (green)", target: [8354, "Normal"], kinds: ["ranged"] },
+    { name: "Nylocas (blue)", target: [8354, "Normal"], kinds: ["magic"] },
+    { name: "Sotetseg", target: [8387, "Normal"] },
+    { name: "Xarpus", target: [8340, "Normal mode"] },
+    { name: "Verzik P2", target: [8372, "Normal mode, Phase 2"] },
+    { name: "Verzik P3", target: [8374, "Normal mode, Phase 3"] },
+  ],
+  "Dagannoth Kings": [
+    { name: "Rex", target: [2267, ""], kinds: ["magic"] },
+    { name: "Prime", target: [2266, ""], kinds: ["ranged"] },
+    { name: "Supreme", target: [2265, ""], kinds: ["melee"] },
+  ],
+  "Zulrah": [
+    { name: "Green", target: [2042, "Serpentine"], kinds: ["ranged", "magic"] },
+    { name: "Blue", target: [2044, "Tanzanite"], kinds: ["ranged", "magic"] },
+    { name: "Red", target: [2043, "Magma"], kinds: ["ranged", "magic"] },
+  ],
+  "Kalphite Queen": [
+    { name: "Crawling", target: [963, "Crawling"], kinds: ["melee"] },
+    { name: "Airborne", target: [965, "Airborne"], kinds: ["ranged", "magic"] },
+  ],
+  "Grotesque Guardians": [
+    { name: "Dawn", target: [7852, ""], kinds: ["ranged", "magic"] },
+    { name: "Dusk", target: [7887, "Second form"], kinds: ["melee"] },
+  ],
+  "Phantom Muspah": [
+    { name: "Ranged form", target: [12077, "Ranged"], kinds: ["ranged", "magic"] },
+    { name: "Melee form", target: [12078, "Melee"], kinds: ["ranged", "magic"] },
+    { name: "Shielded", target: [12079, "Shielded"], kinds: ["ranged", "magic"] },
+  ],
+  "Demonic gorilla": [
+    { name: "Main style", target: [7144, "1"], nth: 0 },
+    { name: "When it protects against that", target: [7144, "1"], nth: 1 },
+  ],
+  "Tormented Demon": [
+    { name: "Main style", target: [13599, "1"], nth: 0 },
+    { name: "When it protects against that", target: [13599, "1"], nth: 1 },
+  ],
+  "Moons of Peril": [
+    { name: "Blood Moon", target: [13011, ""], kinds: ["melee"] },
+    { name: "Blue Moon", target: [13013, ""], kinds: ["melee"] },
+    { name: "Eclipse Moon", target: [13012, "Regular"], kinds: ["melee"] },
+  ],
+  "Barrows": [
+    { name: "Dharok", target: [1673, ""] },
+    { name: "Guthan", target: [1674, ""] },
+    { name: "Torag", target: [1676, ""] },
+    { name: "Verac", target: [1677, ""] },
+    { name: "Ahrim", target: [1672, ""] },
+    { name: "Karil", target: [1675, ""] },
+  ],
+  "Maggot King": [
+    { name: "Far", target: [15742, "Far"], kinds: ["ranged", "magic"] },
+    { name: "Nearby", target: [15742, "Nearby"] },
+    { name: "Roaring", target: [15742, "Roaring"] },
+  ],
+};
+
 // Things that do the same job, best first. "(4)" and other doses are added when looking in your bank.
 const SWAPS = {
   food: ["Anglerfish", "Dark crab", "Cooked moonlight antelope", "Manta ray", "Tuna potato", "Sea turtle", "Shark", "Cooked sunlight antelope", "Monkfish"],

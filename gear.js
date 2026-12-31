@@ -108,18 +108,30 @@ const Gear = (() => {
   // Laid out like the game's equipment and inventory tabs
   const WORN = [null, "Head", null, "Cape", "Neck", "Ammo", "Weapon", "Body", "Shield", null, "Legs", null, "Hands", "Feet", "Ring"];
 
-  function picture(rows, inventory) {
-    const result = document.createElement("div");
-    result.className = "loadout";
+  // changed: ids to highlight
+  function wornPicture(rows, changed = []) {
     const worn = document.createElement("div");
     worn.className = "worn";
     for (const slot of WORN) {
-      worn.append(slot ? square(rows.find((row) => row.slot === slot)?.best, slot) : document.createElement("span"));
+      const item = rows.find((row) => row.slot === slot)?.best;
+      const cell = slot ? square(item, slot) : document.createElement("span");
+      if (item?.id && changed.includes(item.id)) cell.classList.add("changed");
+      worn.append(cell);
     }
+    return worn;
+  }
+
+  function bagPicture(inventory) {
     const bag = document.createElement("div");
     bag.className = "pack";
     for (let i = 0; i < 28; i++) bag.append(square(inventory[i]));
-    result.append(worn, bag);
+    return bag;
+  }
+
+  function picture(rows, inventory) {
+    const result = document.createElement("div");
+    result.className = "loadout";
+    result.append(wornPicture(rows), ...(inventory ? [bagPicture(inventory)] : []));
     return result;
   }
 
@@ -185,5 +197,5 @@ const Gear = (() => {
     Bank.onChange(draw);
   }
 
-  return { matcher, pick, show, picture, table, DARTS, countDarts, bestDart, nameDarts };
+  return { matcher, pick, show, picture, wornPicture, bagPicture, table, DARTS, countDarts, bestDart, nameDarts };
 })();

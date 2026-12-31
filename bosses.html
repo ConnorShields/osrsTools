@@ -28,9 +28,16 @@
       <p id="source" class="note"></p>
       <div id="options">
         <label>Fighting <select id="target"></select></label>
+        <label id="limit-label">Switches <select id="limit">
+          <option value="4">Up to 4</option>
+          <option value="8" selected>Up to 8</option>
+          <option value="12">Up to 12</option>
+        </select></label>
         <label><input id="task" type="checkbox"> On a Slayer task</label>
       </div>
       <p id="status" role="status"></p>
+      <div id="fight"></div>
+      <h3 id="parts">One part at a time</h3>
       <div class="scroll"><table id="results"></table></div>
       <div id="setups"></div>
     </section>
